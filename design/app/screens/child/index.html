@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פרופיל הילד</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="top__id"><span class="code">04</span><h1>פרופיל הילד</h1></div>
+    <span class="top__state" id="saveState" aria-live="polite">נשמר</span>
+    <button class="key key--save" id="save">שמירה</button>
+  </header>
+
+  <aside class="monitor" aria-label="סיכום הפרופיל">
+    <div class="screen" aria-hidden="true">
+      <span class="screen__tag">CHILD</span>
+      <div class="card">
+        <div class="avatar" id="pvAvatar"></div>
+        <p class="card__name" id="pvName"></p>
+        <span class="card__age" id="pvAge"></span>
+      </div>
+    </div>
+    <dl class="meters">
+      <div class="meter"><dt>מחפש</dt><dd id="mSeek"></dd></div>
+      <div class="meter"><dt>נמנע</dt><dd id="mAvoid"></dd></div>
+      <div class="meter"><dt>מגבלות</dt><dd class="num" id="mLimits"></dd></div>
+      <div class="meter"><dt>להימנע</dt><dd id="mTags"></dd></div>
+      <div class="meter"><dt>הערות</dt><dd id="mNotes"></dd></div>
+    </dl>
+  </aside>
+
+  <main class="deck" aria-label="פרופיל הילד">
+    <nav class="mod mod--wide mod--tabs" aria-label="חלקי הפרופיל">
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" id="tab-details" data-tab="details" aria-controls="p-details" aria-selected="false" tabindex="-1"><b>01</b><span>פרטים</span><i class="tab__err" aria-hidden="true"></i></button>
+        <button class="tab" role="tab" id="tab-sense" data-tab="sense" aria-controls="p-sense" aria-selected="false" tabindex="-1"><b>02</b><span>פרופיל חושי</span><i class="tab__err" aria-hidden="true"></i></button>
+        <button class="tab" role="tab" id="tab-notes" data-tab="notes" aria-controls="p-notes" aria-selected="false" tabindex="-1"><b>03</b><span>הערות</span><i class="tab__err" aria-hidden="true"></i></button>
+        <button class="tab" role="tab" id="tab-more" data-tab="more" aria-controls="p-more" aria-selected="false" tabindex="-1"><b>04–07</b><span>עוד על הילד</span><i class="tab__err" aria-hidden="true"></i></button>
+      </div>
+    </nav>
+
+    <!-- 01 · Details -->
+    <section class="mod mod--wide" id="p-details" role="tabpanel" aria-labelledby="tab-details" tabindex="-1" hidden>
+      <div class="mod__head"><span class="mod__code">01</span><h2 class="mod__title" id="hDetails">פרטים</h2></div>
+      <p class="mod__desc">הפרטים הבסיסיים של הילד. אפשר לשנות אותם בכל זמן.</p>
+
+      <div class="form-2">
+        <div class="form-row">
+          <label class="label" for="name">שם</label>
+          <input class="field" id="name" type="text" maxlength="40" autocomplete="off" aria-describedby="nameCount" required>
+          <div class="field__meta"><span class="field__err" id="nameErr" role="alert" hidden>כתבו את שם הילד.</span><span></span><span class="num" id="nameCount"></span></div>
+        </div>
+        <div class="form-row">
+          <label class="label" for="dob">תאריך לידה</label>
+          <input class="field field--date" id="dob" type="date" aria-describedby="dobHelp" required>
+          <div class="field__meta"><span id="dobHelp"></span><span class="field__err" id="dobErr" role="alert" hidden></span></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <span class="label" id="photoLbl">תמונה<span class="opt">רשות</span></span>
+        <div class="photo" role="group" aria-labelledby="photoLbl">
+          <div class="photo__thumb" id="photoThumb" aria-hidden="true"></div>
+          <div class="photo__keys">
+            <label class="key" for="photo" id="photoPick">בחירת תמונה</label>
+            <input type="file" id="photo" accept="image/*">
+            <button class="key key--danger" type="button" id="photoDel" hidden>הסרה</button>
+          </div>
+        </div>
+        <p class="field__err" id="photoErr" role="alert" hidden>התמונה גדולה מדי — בחרו תמונה עד 2MB.</p>
+      </div>
+
+    </section>
+
+    <!-- 02 · Sensory profile -->
+    <section class="mod mod--wide" id="p-sense" role="tabpanel" aria-labelledby="tab-sense" tabindex="-1" hidden>
+      <div class="mod__head"><span class="mod__code">02</span><h2 class="mod__title" id="hSense">פרופיל חושי</h2></div>
+      <p class="mod__desc">מה הילד אוהב וממה כדאי להימנע. משמש בתכנון הטיפולים.</p>
+
+      <div class="sub"><span class="mod__code">02.1</span><b id="hPrefs">העדפות חושיות</b></div>
+      <p>לכל חוש: האם הילד מחפש אותו, נמנע ממנו או ניטרלי.</p>
+      <div id="prefs" aria-labelledby="hPrefs"></div>
+
+      <div class="sub"><span class="mod__code">02.2</span><b>מגבלות אישיות</b></div>
+      <p>התקרה של הילד בכל טיפול. תמיד בתוך מגבלת הבטיחות של המערכת.</p>
+      <div id="limits"></div>
+
+      <div class="sub"><span class="mod__code">02.3</span><b id="hAvoid">דברים להימנע מהם</b></div>
+      <p>צבעים, צלילים או ריחות מסוימים שמטרידים את הילד.</p>
+      <ul class="tags" id="tags" aria-labelledby="hAvoid"></ul>
+      <form class="add" id="addTag">
+        <label class="sr" for="tagIn">דבר חדש להימנע ממנו</label>
+        <input class="field" id="tagIn" type="text" maxlength="30" autocomplete="off" placeholder="למשל: צבע אדום">
+        <button class="key" type="submit"><span id="plusIco"></span>הוספה</button>
+      </form>
+      <p class="field__err" id="tagErr" role="alert" hidden></p>
+    </section>
+
+    <!-- 03 · Notes -->
+    <section class="mod mod--wide" id="p-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="-1" hidden>
+      <div class="mod__head"><span class="mod__code">03</span><h2 class="mod__title" id="hNotes">הערות</h2></div>
+      <p class="mod__desc">רקע שההורה רוצה לשתף.</p>
+      <ul class="notes" id="notesList" aria-labelledby="hNotes"></ul>
+      <form class="note-add" id="addNote">
+        <label class="label" for="noteIn">הערה חדשה</label>
+        <textarea class="field" id="noteIn" maxlength="1000" aria-describedby="noteCount"></textarea>
+        <div class="field__meta"><span class="field__err" id="noteErr" role="alert" hidden>כתבו את ההערה לפני ההוספה.</span><span></span><span class="num" id="noteCount"></span></div>
+        <div class="go"><button class="key" type="submit"><span id="plusIco2"></span>הוספת הערה</button></div>
+      </form>
+    </section>
+
+    <!-- More about the child -->
+    <section class="mod mod--wide" id="p-more" role="tabpanel" aria-labelledby="tab-more" tabindex="-1" hidden>
+      <div class="mod__head"><span class="mod__code">04–07</span><h2 class="mod__title" id="hMore">עוד על הילד</h2></div>
+      <ul class="links">
+        <li><a class="link" aria-disabled="true"><span class="glyph"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="link__txt"><b>צ'אט עם המטפל</b><small>הודעות עם המטפל על הילד</small></span><span class="link__soon">בקרוב</span></a></li>
+        <li><a class="link" aria-disabled="true"><span class="glyph"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span class="link__txt"><b>מטפלים</b><small>מי עובד עם הילד</small></span><span class="link__soon">בקרוב</span></a></li>
+        <li><a class="link" aria-disabled="true"><span class="glyph"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></span><span class="link__txt"><b>תכניות טיפול</b><small>התכניות של הילד</small></span><span class="link__soon">בקרוב</span></a></li>
+        <li><a class="link" aria-disabled="true"><span class="glyph"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span class="link__txt"><b>היסטוריית טיפולים</b><small>כל פעם שהופעלה תכנית</small></span><span class="link__soon">בקרוב</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const S = CHILD.get();
+  const PREFS = [["seek", "מחפש"], ["neutral", "ניטרלי"], ["avoid", "נמנע"]];
+  const PHOTO_MAX = 2 * 1024 * 1024;
+  const today = () => new Date().toISOString().slice(0, 10);
+  const initial = n => (n.trim()[0] || "?");
+
+  /* ---------- Render ---------- */
+  function renderMonitor() {
+    const name = S.name.trim();
+    $("pvName").textContent = name || "ללא שם";
+    $("pvName").classList.toggle("is-empty", !name);
+    $("pvAge").textContent = ageText(S.dob);
+    $("pvAvatar").innerHTML = S.photo ? `<img src="${S.photo}" alt="">` : esc(initial(S.name));
+    const by = p => CHILD.SENSES.filter(([k]) => S.prefs[k] === p).map(([, n]) => n).join(" · ") || "—";
+    $("mSeek").textContent = by("seek");
+    $("mAvoid").textContent = by("avoid");
+    const lim = CHILD.LIMITS.filter(([k]) => S.limits[k] < 100);
+    $("mLimits").textContent = lim.length ? lim.map(([k]) => S.limits[k] + "%").join(" · ") : "ללא";
+    $("mTags").textContent = S.avoid.length ? S.avoid.length + " פריטים" : "—";
+    $("mNotes").textContent = S.notes.length ? S.notes.length + (S.notes.length === 1 ? " הערה" : " הערות") : "—";
+  }
+
+  function renderPhoto() {
+    $("photoThumb").innerHTML = S.photo ? `<img src="${S.photo}" alt="">` : esc(initial(S.name));
+    $("photoPick").textContent = S.photo ? "החלפת תמונה" : "בחירת תמונה";
+    $("photoDel").hidden = !S.photo;
+  }
+
+  function renderPrefs() {
+    $("prefs").innerHTML = CHILD.SENSES.map(([k, n]) => `
+      <div class="sense">
+        <span class="sense__name" id="sn-${k}">${n}</span>
+        <div class="keys" style="--n:3" role="radiogroup" id="pg-${k}" aria-labelledby="sn-${k}">
+          ${PREFS.map(([p, l]) => `<button class="key" type="button" role="radio" data-sense="${k}" data-pref="${p}" aria-checked="${S.prefs[k] === p}">${l}</button>`).join("")}
+        </div>
+      </div>`).join("");
+  }
+
+  const limitText = v => v >= 100 ? "ללא תקרה אישית" : `עד ${v}%`;
+  function renderLimits() {
+    $("limits").innerHTML = CHILD.LIMITS.map(([k, n]) => `
+      <div class="fader">
+        <div class="fader__top"><label class="label" for="lim-${k}">${n}</label><output class="big" id="limOut-${k}" for="lim-${k}"></output></div>
+        <input type="range" id="lim-${k}" data-limit="${k}" min="10" max="100" step="5" value="${S.limits[k]}">
+        <div class="fader__scale" aria-hidden="true"><span>10</span><span>50</span><span>100</span></div>
+      </div>`).join("");
+    CHILD.LIMITS.forEach(([k]) => renderLimit(k));
+  }
+  function renderLimit(k) {
+    const v = S.limits[k], r = $("lim-" + k);
+    $("limOut-" + k).innerHTML = v >= 100 ? `<small style="font-size:var(--t-small);font-family:var(--f-sans)">${limitText(v)}</small>` : `${v}<small>%</small>`;
+    r.setAttribute("aria-valuetext", limitText(v));
+    UI.fill(r);
+  }
+
+  function renderTags() {
+    $("tags").innerHTML = S.avoid.length
+      ? S.avoid.map((t, i) => `<li class="tag">${esc(t)}<button type="button" data-untag="${i}" aria-label="הסרת ${esc(t)}">${ICON.x}</button></li>`).join("")
+      : `<li class="void" style="flex:1">עדיין לא נוספו פריטים.</li>`;
+  }
+
+  const dateText = iso => { const [y, m, d] = iso.split("-"); return `${+d}.${+m}.${y}`; };
+  function renderNotes() {
+    $("notesList").innerHTML = S.notes.length
+      ? S.notes.map(n => `<li class="note"><div class="note__head"><span class="note__date num">${dateText(n.at)}</span>
+          <button class="key key--icon key--ghost" type="button" data-unnote="${n.id}" aria-label="הסרת ההערה מ-${dateText(n.at)}">${ICON.trash}</button></div>
+          <p class="note__text">${esc(n.text)}</p></li>`).join("")
+      : `<li class="void">עדיין אין הערות.</li>`;
+  }
+
+  function renderCounts() {
+    $("nameCount").textContent = `${$("name").value.length}/${CHILD.NAME_MAX}`;
+    $("noteCount").textContent = `${$("noteIn").value.length}/${CHILD.NOTES_MAX}`;
+    $("dobHelp").textContent = ageText(S.dob) || "בחרו תאריך";
+  }
+
+  /* ---------- Validation ---------- */
+  function checkName() {
+    const bad = !S.name.trim();
+    $("nameErr").hidden = !bad; $("name").setAttribute("aria-invalid", String(bad));
+    return !bad;
+  }
+  function checkDob() {
+    const msg = !S.dob ? "בחרו תאריך לידה." : S.dob > today() ? "תאריך הלידה לא יכול להיות בעתיד." : "";
+    $("dobErr").textContent = msg; $("dobErr").hidden = !msg; $("dob").setAttribute("aria-invalid", String(!!msg));
+    $("dobHelp").hidden = !!msg;
+    return !msg;
+  }
+
+  /* ---------- Wire up ---------- */
+  const changed = () => { UI.setDirty(); renderCounts(); renderMonitor(); };
+
+  $("name").value = S.name; $("dob").value = S.dob; $("dob").max = today();
+  $("plusIco").outerHTML = ICON.plus; $("plusIco2").outerHTML = ICON.plus;
+
+  $("name").addEventListener("input", e => { S.name = e.target.value; if (S.name.trim()) checkName(); renderPhoto(); changed(); });
+  $("dob").addEventListener("input", e => { S.dob = e.target.value; checkDob(); changed(); });
+  /* Notes: a list; newest first. Adding or removing one is a change to save. */
+  $("noteIn").addEventListener("input", () => { if ($("noteIn").value.trim()) $("noteErr").hidden = true; renderCounts(); });
+  $("addNote").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("noteIn").value.trim();
+    $("noteErr").hidden = !!v; $("noteIn").setAttribute("aria-invalid", String(!v));
+    if (!v) return $("noteIn").focus();
+    S.notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: today(), text: v });
+    $("noteIn").value = ""; renderNotes(); changed(); $("noteIn").focus(); UI.toast("ההערה נוספה");
+  });
+  $("notesList").addEventListener("click", e => {
+    const b = e.target.closest("[data-unnote]");
+    if (!b) return;
+    S.notes = S.notes.filter(n => n.id !== b.dataset.unnote);
+    renderNotes(); changed(); $("noteIn").focus(); UI.toast("ההערה הוסרה");
+  });
+
+  $("photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > PHOTO_MAX) { $("photoErr").hidden = false; return; }
+    $("photoErr").hidden = true;
+    const rd = new FileReader();
+    rd.onload = () => { S.photo = rd.result; renderPhoto(); changed(); UI.toast("התמונה עודכנה"); };
+    rd.readAsDataURL(f);
+  });
+  $("photoDel").addEventListener("click", () => { S.photo = ""; $("photoErr").hidden = true; renderPhoto(); changed(); $("photoPick").focus(); UI.toast("התמונה הוסרה"); });
+
+  $("prefs").addEventListener("click", e => {
+    const b = e.target.closest("[data-pref]");
+    if (!b) return;
+    S.prefs[b.dataset.sense] = b.dataset.pref;
+    $(`pg-${b.dataset.sense}`).querySelectorAll("[data-pref]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+    changed();
+  });
+
+  $("limits").addEventListener("input", e => {
+    const k = e.target.dataset.limit;
+    if (!k) return;
+    S.limits[k] = +e.target.value; renderLimit(k); changed();
+  });
+
+  $("addTag").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("tagIn").value.trim();
+    const err = !v ? "כתבו מה להימנע ממנו." : S.avoid.some(t => t === v) ? "הפריט כבר ברשימה." : "";
+    $("tagErr").textContent = err; $("tagErr").hidden = !err;
+    if (err) return $("tagIn").focus();
+    S.avoid.push(v); $("tagIn").value = ""; renderTags(); changed(); $("tagIn").focus();
+  });
+  $("tagIn").addEventListener("input", () => { $("tagErr").hidden = true; });
+  $("tags").addEventListener("click", e => {
+    const b = e.target.closest("[data-untag]");
+    if (!b) return;
+    const [t] = S.avoid.splice(+b.dataset.untag, 1);
+    renderTags(); changed(); $("tagIn").focus(); UI.toast(`"${t}" הוסר מהרשימה`);
+  });
+
+  $("save").addEventListener("click", () => {
+    if (!UI.dirty) return UI.toast("אין שינויים לשמירה");
+    const okName = checkName(), okDob = checkDob();
+    $("tab-details").classList.toggle("has-err", !okName || !okDob);
+    if (!okName || !okDob) { showTab("details"); (okName ? $("dob") : $("name")).focus(); return UI.toast("יש שדות שצריך לתקן"); }
+    S.name = S.name.trim();
+    if (!CHILD.set(S)) UI.toast("נשמר זמנית — אין מקום לשמירה במכשיר");
+    else UI.toast("הפרופיל של " + S.name + " נשמר");
+    UI.setDirty(false);
+  });
+  document.querySelectorAll(".link[aria-disabled]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); UI.toast("המסך הזה עוד לא מוכן"); }));
+
+  /* ---------- Tabs: one section at a time; the open tab is kept in the address (#sense) ---------- */
+  const TAB_KEYS = [...document.querySelectorAll("[data-tab]")].map(b => b.dataset.tab);
+  function showTab(k, focus) {
+    if (!TAB_KEYS.includes(k)) k = TAB_KEYS[0];
+    TAB_KEYS.forEach(x => {
+      const on = x === k, b = $("tab-" + x);
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+      $("p-" + x).hidden = !on;
+    });
+    if (location.hash.slice(1) !== k) try { location.replace("#" + k); } catch (e) {}   /* hash only: works when opened from a file too */
+    if (focus) $("tab-" + k).focus();
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+  $("tabs").addEventListener("keydown", e => {
+    const i = TAB_KEYS.indexOf(document.activeElement.dataset.tab), n = TAB_KEYS.length;
+    const to = { ArrowLeft: (i + 1) % n, ArrowRight: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];   /* RTL: left = next */
+    if (to === undefined || i < 0) return;
+    e.preventDefault(); showTab(TAB_KEYS[to], true);
+  });
+  addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+  /* A fixed field clears its tab's error mark */
+  ["name", "dob"].forEach(id => $(id).addEventListener("input", () => { if ($("nameErr").hidden && $("dobErr").hidden) $("tab-details").classList.remove("has-err"); }));
+
+  UI.radios(); UI.guard();
+  renderPrefs(); renderLimits(); renderTags(); renderNotes(); renderPhoto(); renderCounts(); renderMonitor();
+  UI.setDirty(false);
+</script>
+</body>
+</html>
