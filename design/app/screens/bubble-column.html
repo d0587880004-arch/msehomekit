@@ -2,421 +2,211 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תכנית טיפול — עמוד בועות</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>עמוד בועות · תכנית טיפול</title>
+<link rel="stylesheet" href="styles.css">
 <style>
-  /* Calm, muted palette — shared with the other treatment-plan screens. */
-  :root {
-    --bg: #f2f0ec;
-    --surface: #fbfaf8;
-    --surface-2: #f0eee9;
-    --ink: #2b3034;
-    --ink-2: #4a5157;
-    --muted: #6e7479;
-    --line: #e2ded7;
-    --accent: #3f7f7a;
-    --accent-ink: #fbfaf8;
-    --accent-soft: #e2edeb;
-    --warn: #a4574d;
-    --night: #1d2326;
-    --shadow: 0 1px 2px rgba(40, 36, 30, .05), 0 6px 20px rgba(40, 36, 30, .05);
-    --radius: 18px;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-      --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-      --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-    --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-    --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-  }
-
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.5 "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-    display: flex; justify-content: center; align-items: center; padding: 24px 16px;
-    -webkit-font-smoothing: antialiased;
-  }
-  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  svg.i.sm { width: 16px; height: 16px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-  button { font: inherit; color: inherit; }
-  button:disabled { cursor: not-allowed; }
-
-  .phone {
-    position: relative; width: 100%; max-width: 412px; height: min(880px, calc(100vh - 48px));
-    background: var(--bg); border-radius: 38px; overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 0 0 10px #23272a, 0 24px 60px rgba(0,0,0,.22);
-  }
-  @media (max-width: 480px) {
-    body { padding: 0; }
-    .phone { height: 100vh; max-width: none; border-radius: 0; box-shadow: none; }
-  }
-
-  /* App bar */
-  .appbar { display: flex; align-items: center; gap: 6px; padding: 12px 10px; background: var(--surface); }
-  .appbar .titles { flex: 1; min-width: 0; }
-  .appbar h1 { margin: 0; font-size: 17px; font-weight: 600; }
-  .appbar p { margin: 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .dirty { display: none; align-items: center; gap: 4px; color: var(--warn); font-size: 12px; }
-  .dirty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .is-dirty .dirty { display: inline-flex; }
-  .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: inline-grid; place-items: center; cursor: pointer; color: var(--ink); }
-  .icon-btn:hover { background: var(--surface-2); }
-  .save { border: 0; background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 14px; padding: 0 16px; height: 40px; border-radius: 12px; cursor: pointer; }
-  .is-dirty .save { background: var(--accent); color: var(--accent-ink); }
-
-  /* Preview */
-  .hero { display: flex; align-items: center; gap: 14px; padding: 12px 16px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .stage { width: 64px; height: 132px; flex: none; position: relative; border-radius: 16px; background: var(--night); display: grid; place-items: end center; padding-bottom: 8px; }
-  .tube { position: relative; width: 30px; height: 108px; border-radius: 15px; overflow: hidden; background: #2d3438; border: 1.5px solid rgba(255,255,255,.16); }
-  .bubble { position: absolute; bottom: -12px; border-radius: 50%; border: 1.3px solid rgba(255,255,255,.7); background: rgba(255,255,255,.14); animation: rise linear infinite; }
-  .bubbles.off .bubble { display: none; }
-  .bubbles.cyclic { animation: pulse 6s ease-in-out infinite; }
-  @keyframes rise { to { transform: translateY(-124px); } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
-  .paused .bubble, .paused .bubbles { animation-play-state: paused !important; }
-  .stage .off-label { position: absolute; top: 10px; inset-inline: 0; text-align: center; color: #9aa2a8; font-size: 11.5px; display: none; }
-  .stage.off .off-label { display: block; }
-  .hero .info { flex: 1; min-width: 0; }
-  .hero .info small { color: var(--muted); font-size: 12px; }
-  .status { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 6px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); }
-  .link-btn { border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 500; min-height: 36px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .follow { flex: none; width: 84px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    padding-inline-start: 14px; border-inline-start: 1px solid var(--line); text-align: center; }
-  .follow label[for] { font-size: 11.5px; line-height: 1.3; color: var(--ink-2); cursor: pointer; }
-  .follow-ico { width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
-
-  .scroll { flex: 1; overflow-y: auto; }
-  .stack { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
-
-  /* Cards & rows */
-  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; transition: opacity .2s; }
-  .card h3 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
-  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .sub { margin: -6px 0 12px; font-size: 12.5px; color: var(--muted); }
-  .cap-tag { font-size: 11px; color: var(--muted); direction: ltr; background: var(--surface-2); padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
-  .row { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-  .row .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
-  .row .txt { flex: 1; min-width: 0; }
-  .row .txt b { display: block; font-weight: 500; }
-  .row .txt small { display: block; color: var(--muted); font-size: 12.5px; }
-  .is-off { opacity: .4; pointer-events: none; }
-  .lock-note { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
-  .locked .lock-note { display: flex; }
-  .locked .lockable { opacity: .35; pointer-events: none; filter: grayscale(.5); }
-
-  /* Switch */
-  .switch { position: relative; width: 48px; height: 30px; flex: none; }
-  .switch input { position: absolute; inset: -7px -2px; width: calc(100% + 4px); height: calc(100% + 14px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; border-radius: 30px; background: var(--line); transition: background .2s; pointer-events: none; }
-  .switch span::before { content: ""; position: absolute; width: 24px; height: 24px; right: 3px; top: 3px; border-radius: 50%; background: #fbfaf8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::before { transform: translateX(-18px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* Timeline (2.3) */
-  .track-wrap { position: relative; padding-top: 18px; margin-inline: 12px; }
-  .track { position: relative; height: 44px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
-  .track .blk { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; }
-  .track .blk.active { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 4px; }
-  .kf { position: absolute; top: 4px; width: 26px; height: 26px; margin: 0; transform: translateX(50%); border-radius: 50%; border: 2px solid var(--surface); cursor: pointer; z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,.25); padding: 0; }
-  .kf::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
-  .kf.sel { box-shadow: 0 0 0 2px var(--ink), 0 1px 4px rgba(0,0,0,.25); }
-  .playhead { position: absolute; top: 12px; bottom: -4px; width: 2px; transform: translateX(50%); background: var(--ink); border-radius: 2px; pointer-events: none; z-index: 1; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; cursor: pointer; margin: 0;
-    background: linear-gradient(to left, var(--c, var(--accent)) var(--pct, 50%), var(--line) var(--pct, 50%)); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c, var(--accent)); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c, var(--accent)); }
-  .scrub { margin: 12px 0 2px; --c: var(--ink); }
-  .ruler { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 6px 12px; }
-  .edit-bar { display: flex; align-items: center; gap: 8px; background: var(--accent-soft); border-radius: 14px; padding: 8px 8px 8px 12px; }
-  .edit-bar .when { flex: 1; font-size: 13px; color: var(--ink-2); }
-  .edit-bar .when b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .edit-bar .when small { display: block; color: var(--muted); font-size: 12px; }
-  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn.danger { color: var(--warn); }
-  .btn:disabled { opacity: .45; }
-  .point-row { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 10px; padding: 0 4px; font-size: 14px; }
-  .point-row span { flex: 1; }
-
-  /* Motion pattern (2.2) */
-  .options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .opt { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; min-height: 64px; padding: 10px 2px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
-  .opt svg { width: 28px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
-  .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .gentle { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-
-  /* Dialog */
-  .scrim { position: absolute; inset: 0; background: rgba(10, 14, 18, .45); z-index: 30; display: none; align-items: flex-end; }
-  .scrim.open { display: flex; }
-  .dialog { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 16px 18px; }
-  .dialog h4 { margin: 0 0 4px; font-size: 17px; }
-  .dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-  .dialog .btn { width: 100%; margin-top: 8px; }
-
-  .toast { position: absolute; inset-inline: 16px; bottom: 24px; background: var(--ink); color: var(--surface); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 20; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
-  .toast.show { opacity: 1; transform: none; }
-
-
-  /* ---------- Shared patterns (UX research pass) ---------- */
-  .save { height: 44px; }
-  .link-btn { min-height: 44px; }
-  /* Off: cards stay readable; the switch text says the settings are kept. */
-  .is-off { opacity: .45; }
-  /* Music lock: controls stay visible and readable; the note says why and offers the way out. */
-  .lock-note { padding: 6px 6px 6px 12px; }
-  .lock-note span { flex: 1; padding-block: 4px; }
-  .lock-note button { border: 0; background: var(--surface); color: var(--accent); font-size: 12.5px; font-weight: 600; min-height: 36px; padding: 0 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
-  .locked .lockable { opacity: .5; filter: none; }
-  /* Quick picks under sliders: precise values without fine dragging. */
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  .quick button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; font-variant-numeric: tabular-nums; }
-  .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* Preview: a glass column with rising bubbles */
+  .col { position: relative; width: 26cqi; height: 82%; overflow: hidden; border-radius: 3px;
+    background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 40%, rgba(255,255,255,.07)), #11171a;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 0 24px rgba(120, 190, 220, .12); }
+  .col__b { position: absolute; bottom: -8%; border-radius: 50%; border: 1px solid rgba(220, 240, 255, .75); background: rgba(220, 240, 255, .12); animation: col-rise linear infinite; }
+  @keyframes col-rise { to { bottom: 106%; } }
+  .col.is-cyclic { animation: col-tide 6s ease-in-out infinite; }
+  @keyframes col-tide { 50% { opacity: .2; } }
+  .screen.is-off .col__b { display: none; }
+  .is-paused .col, .is-paused .col__b { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
-<div class="phone" id="phone">
+<div class="app">
 
-  <header class="appbar">
-    <button class="icon-btn" id="back" aria-label="חזרה"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-    <div class="titles">
-      <h1>עמוד בועות</h1>
-      <p>תכנית טיפול · ערב רגוע <span class="dirty">לא נשמר</span></p>
-    </div>
-    <button class="save" id="save">שמירה</button>
+  <header class="top">
+    <button class="key key--icon" id="back" aria-label="חזרה לתכנית"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="top__id"><span class="code">02</span><h1>עמוד בועות</h1></div>
+    <span class="top__state" id="saveState" aria-live="polite">נשמר</span>
+    <button class="key key--save" id="save">שמירה</button>
   </header>
 
-  <section class="hero" aria-label="תצוגה מקדימה">
-    <div class="stage" id="stage" aria-hidden="true">
-      <div class="tube"><div class="bubbles" id="bubbles"></div></div>
-      <div class="off-label">כבוי</div>
+  <aside class="monitor" aria-label="תצוגה מקדימה">
+    <div class="screen" id="screen" aria-hidden="true">
+      <span class="screen__tag" id="screenTag">T+00</span>
+      <div class="col" id="col"></div>
+      <span class="screen__off">כבוי</span>
     </div>
-    <div class="info">
-      <small>תצוגה מקדימה · דקה <span id="pvMin">0</span></small>
-      <div class="status"><span class="pill" id="pvBubbles"></span></div>
-      <button class="link-btn" id="motionBtn"></button>
-    </div>
-    <div class="follow">
-      <span class="follow-ico"><svg class="i sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-      <label for="follow">עוקב אחרי המוזיקה</label>
-      <label class="switch"><input type="checkbox" id="follow" aria-label="עוקב אחרי המוזיקה"><span></span></label>
-    </div>
-  </section>
-
-  <div class="scroll">
-    <div class="stack">
-
-      <!-- 2.1 -->
-      <div class="card">
-        <div class="row">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="15" r="4"/><circle cx="16" cy="7" r="3"/><circle cx="17.5" cy="16.5" r="2"/></svg></div>
-          <div class="txt"><b>בועות</b><small><span id="onSub">הדלקה וכיבוי</span> · <span dir="ltr">2.1</span></small></div>
-          <label class="switch"><input type="checkbox" id="on" checked aria-label="הפעלת הבועות"><span></span></label>
-        </div>
-      </div>
-
-      <!-- 2.3 -->
-      <div class="card dep">
-        <div class="head"><h3>ציר זמן</h3><span class="cap-tag">2.3</span></div>
-        <p class="sub">מתי הבועות פועלות ואיך הן נעות. בחרו נקודה — ההגדרות חלות עליה.</p>
-        <div class="track-wrap" id="track"></div>
-        <input class="scrub" type="range" min="0" max="20" step="1" value="0" id="scrub" aria-label="בחירת דקה בתכנית">
-        <div class="ruler"><span>0′</span><span>5′</span><span>10′</span><span>15′</span><span>20′</span></div>
-        <div class="edit-bar" id="editBar" aria-live="polite"></div>
-        <label class="point-row"><span>בועות פועלות מנקודה זו</span><span class="switch"><input type="checkbox" id="pointOn" aria-label="בועות פועלות מנקודה זו"><span></span></span></label>
-      </div>
-
-      <!-- 2.2 -->
-      <div class="card dep music-sync" id="patCard">
-        <div class="head"><h3>דפוס תנועה</h3><span class="cap-tag">2.2</span></div>
-        <div class="lock-note"><svg class="i sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>תנועת הבועות נשלטת כעת על ידי המוזיקה</span><button data-unfollow>הפסקת המעקב</button></div>
-        <div class="options lockable" id="patOpts" role="radiogroup" aria-label="דפוס תנועה"></div>
-        <p class="gentle">המעבר בין דפוסים תמיד הדרגתי.</p>
+    <dl class="meters" aria-live="polite">
+      <div class="meter"><dt>בועות</dt><dd id="pvState"></dd></div>
+      <div class="meter"><dt>תנועה</dt><dd id="pvPattern"></dd></div>
+      <div class="meter"><dt>דקה</dt><dd class="num" id="pvMin"></dd></div>
+    </dl>
+    <div class="monitor__ctl">
+      <button class="key key--ghost" id="motion"></button>
+      <div class="follow">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <div class="follow__txt"><label for="follow">עוקב אחרי המוזיקה</label><small>עוצמת המוזיקה קובעת את כמות הבועות ותנועתן</small></div>
+        <span class="sw"><input type="checkbox" id="follow"><span class="sw__face" data-off="ידני" data-on="עוקב" aria-hidden="true"></span></span>
       </div>
     </div>
-  </div>
+  </aside>
 
-  <div class="scrim" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
-    <div class="dialog">
-      <h4 id="leaveTitle">לצאת בלי לשמור?</h4>
+  <main class="deck">
+    <section class="mod mod--wide mod--power" aria-label="הפעלה">
+      <div class="power">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="15" r="4"/><circle cx="16" cy="7" r="3"/><circle cx="17.5" cy="16.5" r="2"/></svg></span>
+        <div class="power__txt"><b>בועות</b><small><span class="num">02.1</span> · <span id="onSub"></span></small></div>
+        <span class="sw"><input type="checkbox" id="on" checked aria-label="הפעלת הבועות"><span class="sw__face" data-off="כבוי" data-on="פועל" aria-hidden="true"></span></span>
+      </div>
+    </section>
+
+    <section class="mod mod--wide" data-dep aria-labelledby="hTl">
+      <div class="mod__head"><span class="mod__code">02.3</span><h2 class="mod__title" id="hTl">ציר זמן</h2></div>
+      <p class="mod__desc">מתי הבועות פועלות ואיך הן נעות. בחרו קטע וגררו את הידיות כדי לקבוע מתי הוא מתחיל ומסתיים.</p>
+      <div class="line same" id="rowWhole">
+        <div class="line__txt"><b><label for="whole">זהה לאורך כל הטיפול</label></b><small id="wholeSub"></small></div>
+        <span class="sw"><input type="checkbox" id="whole"><span class="sw__face" data-off="קטעים" data-on="הכול" aria-hidden="true"></span></span>
+      </div>
+      <div class="rng" id="tl" role="group" aria-label="ציר הזמן של הבועות"></div>
+      <div class="rng__legend" aria-hidden="true"><span><i style="background:color-mix(in srgb,var(--c-text-3) 45%,var(--c-recess))"></i>בועות פועלות</span><span><i style="background:repeating-linear-gradient(135deg,var(--c-recess) 0 3px,var(--c-text-3) 3px 5px)"></i>כבויות</span></div>
+      <div class="insp" id="insp" aria-live="polite"></div>
+      <div class="line">
+        <div class="line__txt"><b><label for="pointOn" id="pointOnLbl">בועות פועלות בקטע זה</label></b><small id="pointWhen"></small></div>
+        <span class="sw"><input type="checkbox" id="pointOn"><span class="sw__face" data-off="כבויות" data-on="פועלות" aria-hidden="true"></span></span>
+      </div>
+    </section>
+
+    <section class="mod mod--wide" id="modPattern" data-dep data-sync aria-labelledby="hPat">
+      <div class="mod__head"><span class="mod__code">02.2</span><h2 class="mod__title" id="hPat">דפוס תנועה</h2></div>
+      <div class="lockbar"><span>תנועת הבועות נשלטת כעת על ידי המוזיקה.</span><button class="key" data-unfollow>הפסקת המעקב</button></div>
+      <div class="lockable">
+        <div class="keys" id="patterns" role="radiogroup" aria-label="דפוס תנועה"></div>
+        <p class="mod__foot"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>המעבר בין דפוסים תמיד הדרגתי.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+    <div class="modal__panel">
+      <span class="label">שינויים פתוחים</span>
+      <h2 id="leaveTitle">לצאת בלי לשמור?</h2>
       <p>השינויים בעמוד הבועות עדיין לא נשמרו בתכנית.</p>
-      <button class="btn primary" data-leave="save">שמירה ויציאה</button>
-      <button class="btn danger" data-leave="discard">יציאה בלי לשמור</button>
-      <button class="btn" data-leave="stay">המשך עריכה</button>
+      <div class="modal__keys">
+        <button class="key key--primary" data-leave="save">שמירה ויציאה</button>
+        <button class="key key--danger" data-leave="discard">יציאה בלי לשמור</button>
+        <button class="key" data-leave="stay">המשך עריכה</button>
+      </div>
     </div>
   </div>
-
-  <div class="toast" id="toast" role="status"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="toastText"></span></div>
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
 </div>
 
+<script src="app.js"></script>
 <script>
-  const PLAN = 20;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PLAN = PLAN_LEN.get();   /* set on the main screen, 10–60 minutes */
   const PATTERNS = [
-    ["slow",   "איטי",   '<path d="M3 12c5 0 6-6 11-6s6 6 11 6"/>'],
-    ["fast",   "מהיר",   '<path d="M3 12c2 0 3-6 5.5-6S11 12 13.5 12 16 6 18.5 6 21 12 25 12"/>'],
-    ["cyclic", "מחזורי", '<path d="M5 9a5 5 0 1 0 5-5M10 4l-3-1M10 4 9 7"/><path d="M18 9a5 5 0 1 1 5 5"/>'],
-    ["random", "אקראי",  '<path d="M3 13l4-7 4 9 4-11 4 8 6-5"/>']
+    ["slow",   "איטי",   '<path d="M1 9c6 0 6-6 12-6s6 6 12 6"/>'],
+    ["fast",   "מהיר",   '<path d="M1 9c2 0 2-6 4-6s2 6 4 6 2-6 4-6 2 6 4 6 2-6 4-6 2 6 4 6"/>'],
+    ["cyclic", "מחזורי", '<path d="M5 13A5 5 0 1 1 13 9M13 9l-3-1M13 9l1-3"/><path d="M15 13a5 5 0 0 0 9-4"/>'],
+    ["random", "אקראי",  '<path d="M1 11l4-8 4 10 4-12 4 9 4-6 4 5"/>']
   ];
   const patName = k => PATTERNS.find(p => p[0] === k)[1];
 
   /* Minute 0 is the fixed starting point; each point holds the bubbles from its minute onward. */
-  const state = {
-    on: true, follow: false, motion: !reduced, dirty: false, head: 0,
-    tl: [ { at: 0, on: true, pattern: "slow" }, { at: 8, on: true, pattern: "cyclic" }, { at: 15, on: false, pattern: "slow" } ]
+  const S = {
+    on: true, follow: false, motion: !REDUCED, cur: null, whole: false, one: null,
+    tl: [{ at: 0, on: true, pattern: "slow" }, { at: 8, on: true, pattern: "cyclic" }, { at: 15, on: false, pattern: "slow" }]
   };
+  const active = () => S.whole ? S.one : S.cur;
+  const CLONE = K => ({ ...K });
+  const two = n => String(n).padStart(2, "0");
 
-  const $ = id => document.getElementById(id);
-  const sorted = () => [...state.tl].sort((a, b) => a.at - b.at);
-  const active = () => sorted().filter(k => k.at <= state.head).pop();
-  const nextAfter = k => sorted().find(x => x.at > k.at);
-  function setDirty(v = true) { state.dirty = v; $("phone").classList.toggle("is-dirty", v); }
+  $("col").innerHTML = Array.from({ length: 12 }, () => {
+    const s = 5 + Math.random() * 9, x = 8 + Math.random() * 70;
+    return `<span class="col__b" style="width:${s}%;aspect-ratio:1;left:${x}%"></span>`;
+  }).join("");
 
-  function buildBubbles() {
-    $("bubbles").innerHTML = Array.from({ length: 12 }, () => {
-      const s = 4 + Math.random() * 7, left = 2 + Math.random() * 18;
-      return `<span class="bubble" style="width:${s}px;height:${s}px;left:${left}px"></span>`;
-    }).join("");
-  }
-
-  function renderPreview() {
-    const K = active(), running = state.on && K.on;
-    $("stage").className = "stage" + (running ? "" : " off") + (state.motion ? "" : " paused");
-    $("bubbles").className = "bubbles" + (running ? "" : " off") + (K.pattern === "cyclic" && !state.follow ? " cyclic" : "");
-    [...$("bubbles").children].forEach((el, i) => {
-      const p = state.follow ? "slow" : K.pattern;
+  function renderMonitor() {
+    const K = active(), running = S.on && K.on, p = S.follow ? "slow" : K.pattern;
+    $("screen").classList.toggle("is-off", !running);
+    $("screen").classList.toggle("is-paused", !S.motion);
+    $("col").classList.toggle("is-cyclic", running && !S.follow && K.pattern === "cyclic");
+    [...$("col").children].forEach((b, i) => {
       const d = p === "fast" ? 2.2 + (i % 3) * .3 : p === "random" ? 2 + Math.random() * 6 : 6 + (i % 4) * .6;
-      el.style.animationDuration = d + "s";
-      el.style.animationDelay = (-(i * 0.53) % d) + "s";
+      b.style.animationDuration = d + "s";
+      b.style.animationDelay = (-(i * .53) % d) + "s";
     });
-    $("pvBubbles").textContent = !running ? "בועות כבויות" : state.follow ? "בועות · לפי המוזיקה" : `בועות · ${patName(K.pattern)}`;
-    $("pvMin").textContent = state.head;
-    $("motionBtn").innerHTML = state.motion
-      ? '<svg class="i sm" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"/></svg>עצירת תנועה בתצוגה'
-      : '<svg class="i sm" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>הפעלת תנועה בתצוגה';
+    $("screenTag").textContent = "T+" + two(active().at);
+    $("pvState").textContent = running ? "פועלות" : "כבויות";
+    $("pvState").classList.toggle("is-live", running);
+    $("pvPattern").textContent = !running ? "—" : S.follow ? "לפי המוזיקה" : patName(K.pattern);
+    $("pvMin").textContent = two(active().at);
+    UI.motionKey($("motion"), S.motion);
   }
+
+  const TL = UI.pointTrack({
+    el: $("tl"), insp: $("insp"), plan: PLAN,
+    list: () => S.whole ? [S.one] : S.tl, cur: active, select: K => { if (!S.whole) S.cur = K; }, clone: CLONE,
+    describe: K => ({ title: !K.on ? "כבויות" : S.follow ? "מוזיקה" : patName(K.pattern), off: !K.on, fill: "var(--c-text-3)", v: .45 }),
+    locked: () => S.whole,
+    whole: () => S.whole ? { title: "הגדרה אחת לכל הטיפול", sub: `ההגדרות חלות מדקה 0 עד דקה ${PLAN}` } : null,
+    render: () => render()
+  });
 
   function renderTimeline() {
-    const list = sorted(), cur = active(), head = state.head, p = m => (m / PLAN) * 100;
-    const blocks = list.map((k, i) => {
-      const to = i < list.length - 1 ? list[i + 1].at : PLAN;
-      const style = k.on ? "background:var(--accent);color:var(--accent-ink)" : "background:var(--line);color:var(--muted)";
-      const label = !k.on ? "כבויות" : state.follow ? "מוזיקה" : patName(k.pattern);
-      return `<div class="blk ${k === cur ? "active" : ""}" style="inset-inline-start:${p(k.at)}%;width:${p(to - k.at)}%;${style}">${label}</div>`;
-    }).join("");
-    $("track").innerHTML =
-      list.map(k => `<button class="kf ${k === cur ? "sel" : ""}" style="inset-inline-start:${p(k.at)}%;background:${k.on ? "var(--accent)" : "var(--muted)"}" data-kf="${k.at}" aria-label="נקודה בדקה ${k.at}"></button>`).join("") +
-      `<div class="track">${blocks}</div><div class="playhead" style="inset-inline-start:${p(head)}%"></div>`;
-    $("scrub").value = head;
-    $("scrub").style.setProperty("--pct", p(head) + "%");
-
-    const nxt = nextAfter(cur), until = nxt ? nxt.at : PLAN, onPoint = cur.at === head;
-    let action = "";
-    if (onPoint && cur.at !== 0) action = `<button class="btn danger" data-del aria-label="מחיקת הנקודה בדקה ${cur.at}"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>מחיקה</button>`;
-    if (!onPoint) action = `<button class="btn primary" data-add ${head >= PLAN ? "disabled" : ""}><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>נקודה חדשה כאן</button>`;
-    const title = cur.at === 0 ? "עורכים את נקודת ההתחלה" : `עורכים את הנקודה בדקה ${cur.at}`;
-    const extra = onPoint ? "" : ` · הסמן בדקה ${head}`;
-    $("editBar").innerHTML = `<div class="when"><b>${title}</b><small>ההגדרות חלות מדקה ${cur.at} עד דקה ${until}${extra}</small></div>${action}`;
+    const cur = active();
+    TL.render();
     $("pointOn").checked = cur.on;
+    $("pointOnLbl").textContent = S.whole ? "בועות פועלות לאורך כל הטיפול" : "בועות פועלות בקטע זה";
+    $("pointWhen").textContent = cur.on ? (S.follow ? "תנועה לפי המוזיקה" : `תנועה: ${patName(cur.pattern)}`) : "הבועות כבויות בקטע זה";
   }
 
   function renderPatterns() {
     const K = active();
-    $("patOpts").innerHTML = PATTERNS.map(([k, t, path]) =>
-      `<button class="opt" role="radio" aria-checked="${k === K.pattern}" data-pat="${k}"><svg viewBox="0 0 28 18">${path}</svg>${t}</button>`).join("");
-    $("patCard").classList.toggle("is-off", state.on && !K.on);
+    $("patterns").innerHTML = PATTERNS.map(([k, t, path]) =>
+      `<button class="key" role="radio" aria-checked="${k === K.pattern}" data-pat="${k}"><svg viewBox="0 0 26 16" aria-hidden="true">${path}</svg>${t}</button>`).join("");
+    $("modPattern").classList.toggle("is-dim", !S.on || !K.on);
   }
+
   function renderStates() {
-    $("onSub").textContent = state.on ? "הדלקה וכיבוי" : "כבוי · ההגדרות נשמרות";
-    document.querySelectorAll(".dep").forEach(el => el.classList.toggle("is-off", !state.on));
-    document.querySelectorAll(".music-sync").forEach(el => el.classList.toggle("locked", state.follow));
+    $("on").checked = S.on; $("follow").checked = S.follow;
+    $("onSub").textContent = S.on ? "הדלקה וכיבוי" : "כבוי · ההגדרות נשמרות";
+    document.querySelectorAll("[data-dep]").forEach(el => el.classList.toggle("is-dim", !S.on));
+    document.querySelectorAll("[data-sync]").forEach(el => el.classList.toggle("is-locked", S.follow));
   }
-  function renderAll() { renderStates(); renderTimeline(); renderPatterns(); renderPreview(); }
+  function render() { renderStates(); renderWhole(); renderTimeline(); renderPatterns(); renderMonitor(); }
 
-  $("on").addEventListener("change", e => { state.on = e.target.checked; setDirty(); renderAll(); });
-  $("follow").addEventListener("change", e => { state.follow = e.target.checked; setDirty(); renderAll(); });
-  $("pointOn").addEventListener("change", e => { active().on = e.target.checked; setDirty(); renderAll(); });
-  $("scrub").addEventListener("input", e => { state.head = +e.target.value; renderTimeline(); renderPatterns(); renderPreview(); });
+
+  /* "Same for the whole treatment": one setting from minute 0 to the end, instead of segments.
+     The segments are kept aside and come back when the switch is turned off. */
+  function renderWhole() {
+    $("whole").checked = S.whole;
+    $("rowWhole").classList.toggle("is-on", S.whole);
+    $("wholeSub").textContent = S.whole ? "הגדרה אחת לכל הטיפול · הקטעים שמורים ויחזרו כשתכבו"
+                                        : `ההגדרות משתנות לפי ${S.tl.length} קטעים בציר הזמן`;
+  }
+  $("whole").addEventListener("change", e => {
+    S.whole = e.target.checked;
+    if (S.whole) S.one = { ...CLONE(S.cur), at: 0 };   /* start from the selected segment's settings */
+    UI.setDirty(); render();
+    UI.toast(S.whole ? "הגדרה אחת לכל הטיפול — הקטעים נשמרו" : `ציר הזמן חזר — ${S.tl.length} קטעים`);
+  });
+
+  UI.shell({ savedMsg: "הגדרות עמוד הבועות נשמרו בתכנית" });
+  $("on").addEventListener("change", e => { S.on = e.target.checked; UI.setDirty(); render(); });
+  $("follow").addEventListener("change", e => { S.follow = e.target.checked; UI.setDirty(); render(); });
+  $("pointOn").addEventListener("change", e => { active().on = e.target.checked; UI.setDirty(); render(); });
+  $("motion").addEventListener("click", () => { S.motion = !S.motion; renderMonitor(); });
 
   document.addEventListener("click", e => {
-    const el = e.target.closest("button");
-    if (!el) return;
-    const d = el.dataset;
-    if (d.pat) { active().pattern = d.pat; setDirty(); return renderAll(); }
-    if (d.kf !== undefined) { state.head = +d.kf; return renderAll(); }
-    if ("add" in d) { const src = active(); state.tl.push({ ...src, at: state.head }); setDirty(); renderAll(); return toast(`נוספה נקודה בדקה ${state.head} — שנו את ההגדרות`); }
-    if ("del" in d) { const m = active().at; state.tl = state.tl.filter(k => k.at !== m); setDirty(); renderAll(); return toast(`הנקודה בדקה ${m} נמחקה`); }
-    if (el.id === "motionBtn") { state.motion = !state.motion; return renderPreview(); }
-    if (el.id === "save") { if (!state.dirty) return toast("אין שינויים לשמירה"); setDirty(false); return toast("הגדרות עמוד הבועות נשמרו בתכנית"); }
-    if (el.id === "back") { if (state.dirty) { $("leave").classList.add("open"); document.querySelector("[data-leave=save]").focus(); } else location.href = "index.html"; return; }
-    if (d.leave) {
-      $("leave").classList.remove("open");
-      if (d.leave === "save") { setDirty(false); toast("נשמר — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "discard") { setDirty(false); toast("השינויים בוטלו — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "stay") $("back").focus();
-    }
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.pat) { active().pattern = d.pat; UI.setDirty(); return render(); }
+    if ("unfollow" in d) { S.follow = false; UI.setDirty(); render(); return UI.toast("המעקב אחרי המוזיקה כובה — אפשר לבחור ידנית"); }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("leave").classList.contains("open")) { $("leave").classList.remove("open"); $("back").focus(); } });
-  $("leave").addEventListener("click", e => { if (e.target === $("leave")) $("leave").classList.remove("open"); });
 
-  let toastTimer;
-  function toast(msg) {
-    $("toastText").textContent = msg;
-    $("toast").classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2000);
-  }
-
-  buildBubbles();
-
-  /* ---------- Shared patterns (UX research pass) ---------- */
-  /* Radio groups: one tab stop per group; arrow keys move and select (RTL: left = next). */
-  function rovingTabs() {
-    document.querySelectorAll("[role=radiogroup]").forEach(g => {
-      const items = [...g.querySelectorAll("[role=radio]")];
-      if (!items.length) return;
-      const sel = items.find(b => b.getAttribute("aria-checked") === "true") || items[0];
-      items.forEach(b => { b.tabIndex = b === sel ? 0 : -1; });
-    });
-  }
-  document.addEventListener("keydown", e => {
-    const btn = e.target.closest && e.target.closest("[role=radio]");
-    const group = btn && btn.closest("[role=radiogroup]");
-    if (!group || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-    e.preventDefault();
-    const items = [...group.querySelectorAll("[role=radio]")];
-    const idx = (items.indexOf(btn) + ((e.key === "ArrowLeft" || e.key === "ArrowDown") ? 1 : -1) + items.length) % items.length;
-    items[idx].click();
-    const fresh = [...group.querySelectorAll("[role=radio]")][idx];
-    rovingTabs();
-    if (fresh) fresh.focus();
-  });
-  new MutationObserver(rovingTabs).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-checked"] });
-  document.addEventListener("click", e => {
-    if (e.target.closest("[data-turnon]")) {
-      state.on = true; $("on").checked = true; setDirty(); renderAll(); return toast("הבועות הודלקו");
-    }
-    if (e.target.closest("[data-unfollow]")) {
-      state.follow = false; $("follow").checked = false; setDirty(); renderAll(); return toast("המעקב אחרי המוזיקה כובה — אפשר לבחור ידנית");
-    }
-  });
-  rovingTabs();
-  renderAll();
+  S.tl = S.tl.filter(k => k.at < PLAN);
+  S.cur = S.tl[0];
+  render();
 </script>
 </body>
 </html>

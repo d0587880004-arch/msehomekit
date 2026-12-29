@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>רכיבי התכנית · תכנית טיפול</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Duration strip */
+  .sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g2) var(--g4); }
+  .sum__item { min-width: 0; }
+  .sum__item b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 var(--t-head)/1.1 var(--f-mono); }
+  .sum__item b.txt { font-family: var(--f-sans); font-weight: 600; }
+  .sum .key { margin-inline-start: auto; }
+
+  /* Component bays */
+  .bay { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--g3);
+    min-height: 104px; padding: var(--g3); color: inherit; text-decoration: none; transition: background .1s; }
+  .bay:hover { background: var(--c-raise); }
+  .bay:active { background: var(--c-recess); }
+  .bay:focus-visible { outline: 2px solid var(--c-signal); outline-offset: -2px; z-index: 2; }
+  .bay__n { font: 500 var(--t-display)/1 var(--f-mono); color: var(--c-text-3); transition: color .1s; }
+  .bay:hover .bay__n { color: var(--c-signal); }
+  .bay__t b { display: block; margin-bottom: 4px; font-size: var(--t-title); font-weight: 600; }
+  .bay__t small { color: var(--c-text-2); font-size: var(--t-small); }
+  .bay__go { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--c-rule-2); border-radius: var(--k); color: var(--c-text-2); box-shadow: var(--bevel); }
+  .bay:hover .bay__go { color: var(--c-signal); border-color: var(--c-signal); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <a class="key key--icon" id="back" href="duration.html" aria-label="חזרה למשך התכנית"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+    <div class="top__id"><span class="code">03</span><h1 id="title">רכיבי התכנית</h1></div>
+  </header>
+
+  <aside class="monitor" aria-label="התכנית">
+    <div class="screen" aria-hidden="true">
+      <span class="screen__tag">PLAN · 03/03</span>
+      <div class="plan">
+        <p class="plan__name" id="pvName"></p>
+        <div>
+          <div class="plan__rail" id="rail"></div>
+          <div class="plan__t"><span>00′</span><span id="railEnd"></span></div>
+        </div>
+      </div>
+    </div>
+    <dl class="meters">
+      <div class="meter"><dt>שם</dt><dd id="mName"></dd></div>
+      <div class="meter"><dt>משך</dt><dd class="num" id="mLen"></dd></div>
+      <div class="meter"><dt>רכיבים</dt><dd class="num">6</dd></div>
+    </dl>
+  </aside>
+
+  <main class="deck" aria-label="רכיבי התכנית">
+    <section class="mod mod--wide" aria-label="שלבי התכנון">
+      <ol class="steps">
+        <li><a href="index.html"><b>01</b><span>שם</span></a></li>
+        <li><a href="duration.html"><b>02</b><span>משך</span></a></li>
+        <li aria-current="step"><b>03</b><span>רכיבים</span></li>
+      </ol>
+    </section>
+
+    <section class="mod mod--wide" aria-label="סיכום התכנית">
+      <div class="sum">
+        <div class="sum__item"><span class="label">תכנית</span><b class="txt" id="sName"></b></div>
+        <div class="sum__item"><span class="label">משך</span><b id="sLen"></b></div>
+        <a class="key" href="duration.html">שינוי המשך</a>
+      </div>
+      <p class="mod__desc" style="margin:var(--g2) 0 0">בחרו רכיב כדי לקבוע מה הוא עושה לאורך התכנית.</p>
+    </section>
+
+    <a class="mod bay" href="music.html">
+      <span class="bay__n">01</span>
+      <span class="bay__t"><b>מוזיקה</b><small>בחירת מוזיקה · עוצמה · ציר זמן · סנכרון</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+    <a class="mod bay" href="bubble-column.html">
+      <span class="bay__n">02</span>
+      <span class="bay__t"><b>עמוד בועות</b><small>הדלקה · דפוס תנועה · ציר זמן</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+    <a class="mod bay" href="projectors.html">
+      <span class="bay__n">03</span>
+      <span class="bay__t"><b>מקרנים</b><small>דפוס · צבע · מהירות · סיבוב · בהירות</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+    <a class="mod bay" href="scent.html">
+      <span class="bay__n">04</span>
+      <span class="bay__t"><b>ריח</b><small>הדלקה · עוצמה · זמני שחרור</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+    <a class="mod bay" href="tower-lighting.html">
+      <span class="bay__n">05</span>
+      <span class="bay__t"><b>תאורת המגדל</b><small>הדלקה · צבע · בהירות</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+    <a class="mod bay" href="vibrator.html">
+      <span class="bay__n">06</span>
+      <span class="bay__t"><b>רטט</b><small>הדלקה · עוצמה · ציר זמן</small></span>
+      <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    </a>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const name = PLAN_NAME.get(), len = PLAN_LEN.get();
+  document.title = `${name} · תכנית טיפול`;
+  $("title").textContent = name;
+  $("pvName").textContent = name;
+  $("mName").textContent = name;
+  $("sName").textContent = name;
+  $("mLen").textContent = len + "′";
+  $("sLen").textContent = len + "′";
+  $("railEnd").textContent = len + "′";
+  $("rail").style.setProperty("--n", len);
+  $("rail").innerHTML = "<i></i>".repeat(len);
+</script>
+</body>
+</html>

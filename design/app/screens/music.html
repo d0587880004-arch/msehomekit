@@ -2,563 +2,405 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תכנית טיפול — מוזיקה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מוזיקה · תכנית טיפול</title>
+<link rel="stylesheet" href="styles.css">
 <style>
-  /* Calm, muted palette — shared with the other treatment-plan screens. */
-  :root {
-    --bg: #f2f0ec;
-    --surface: #fbfaf8;
-    --surface-2: #f0eee9;
-    --ink: #2b3034;
-    --ink-2: #4a5157;
-    --muted: #6e7479;
-    --line: #e2ded7;
-    --accent: #3f7f7a;
-    --accent-ink: #fbfaf8;
-    --accent-soft: #e2edeb;
-    --warn: #a4574d;
-    --night: #1d2326;
-    --shadow: 0 1px 2px rgba(40, 36, 30, .05), 0 6px 20px rgba(40, 36, 30, .05);
-    --radius: 18px;
-    color-scheme: light;
+  /* Preview: a level meter that follows the plan volume */
+  .eq { display: flex; align-items: flex-end; gap: 4%; width: 78%; height: 64%; }
+  .eq i { flex: 1; height: calc(var(--v, 40) * 1%); background: linear-gradient(to top, var(--c-signal), rgba(255, 185, 121, .45));
+    transform-origin: bottom; animation: eq-move 1.6s ease-in-out infinite alternate; }
+  .eq i:nth-child(2n) { animation-duration: 2.1s; }
+  .eq i:nth-child(3n) { animation-duration: 1.3s; animation-delay: -.6s; }
+  @keyframes eq-move { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+  .screen.is-off .eq i { animation: none; transform: scaleY(.08); }
+  .is-paused .eq i { animation-play-state: paused !important; }
+
+  /* 01.1 Selected music */
+  .tags { display: flex; flex-wrap: wrap; gap: var(--g1); margin-bottom: var(--g2); }
+  .tag { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--g2) 0; border: 1px solid var(--c-rule-2); border-radius: var(--k); background: var(--c-recess); font-size: var(--t-small); }
+  .tag button { width: 40px; height: 38px; display: grid; place-items: center; border: 0; background: transparent; color: var(--c-text-3); }
+  .tag button:hover { color: var(--c-alert); background: var(--c-alert-wash); }
+
+  /* 01.3 Timeline */
+  .fit { display: flex; align-items: center; gap: var(--g1); margin: var(--g1) 0 var(--g3); font-size: var(--t-small); color: var(--c-text-2); }
+  .fit::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--c-signal); box-shadow: var(--glow); }
+  .fit.is-warn { color: var(--c-alert); }
+  .fit.is-warn::before { background: var(--c-alert); box-shadow: none; }
+  .ticks { display: flex; justify-content: space-between; margin: 4px 0 var(--g3); font: 500 10px/1 var(--f-mono); color: var(--c-text-3); }
+  .rows { display: grid; gap: 1px; margin-bottom: var(--g2); background: var(--c-rule); border: 1px solid var(--c-rule); }
+  .rows:empty { display: none; }
+  .trk { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--g2); padding: var(--g1) var(--g2); background: var(--c-panel); }
+  .trk__ord { display: grid; }
+  .trk__ord .key { min-height: 22px; min-width: 36px; border: 0; box-shadow: none; background: transparent; }
+  .trk__sw { width: 6px; height: 36px; }
+  .trk__meta b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .trk__meta small { font: 500 var(--t-label)/1 var(--f-mono); color: var(--c-text-3); }
+  @media (max-width: 420px) { .trk { grid-template-columns: auto auto minmax(0, 1fr) auto; } .trk .spin { grid-column: 3 / -1; justify-self: start; } }
+
+  /* 01.4 Automatic volume */
+  .scope { padding: var(--g2) var(--g2) var(--g1); margin-bottom: var(--g2); border: 1px solid var(--c-rule); background: var(--c-recess); }
+  .scope svg { display: block; width: 100%; height: 150px; overflow: visible; }
+  .chg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--g2); padding: var(--g2); background: var(--c-panel); }
+  .chg__n { font: 600 var(--t-head)/1 var(--f-mono); color: var(--c-text-3); }
+  .chg__f { display: flex; flex-wrap: wrap; gap: var(--g2); }
+  .chg__f label { display: block; margin-bottom: 4px; }
+
+  /* Library drawer */
+  .drawer-bg { position: fixed; inset: 0; z-index: 40; background: rgba(4, 5, 6, .66); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .drawer { position: fixed; z-index: 41; inset-inline: 0; bottom: 0; max-height: 86vh; display: flex; flex-direction: column;
+    border-top: 1px solid var(--c-rule-2); background: var(--c-panel); box-shadow: 0 -20px 50px rgba(0,0,0,.45);
+    transform: translateY(100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
+  .sheet-open .drawer-bg { opacity: 1; pointer-events: auto; }
+  .sheet-open .drawer { transform: none; visibility: visible; }
+  @media (min-width: 760px) {
+    .drawer { inset-block: 0; inset-inline: auto 0; width: 420px; max-height: none; border-top: 0; border-inline-start: 1px solid var(--c-rule-2); transform: translateX(-100%); }
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-      --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-      --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-    --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-    --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-  }
-
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.5 "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-    display: flex; justify-content: center; align-items: center; padding: 24px 16px;
-    -webkit-font-smoothing: antialiased;
-  }
-  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  svg.i.sm { width: 16px; height: 16px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-  button { font: inherit; color: inherit; }
-  button:disabled { cursor: not-allowed; }
-
-  .phone {
-    position: relative; width: 100%; max-width: 412px; height: min(880px, calc(100vh - 48px));
-    background: var(--bg); border-radius: 38px; overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 0 0 10px #23272a, 0 24px 60px rgba(0,0,0,.22);
-  }
-  @media (max-width: 480px) {
-    body { padding: 0; }
-    .phone { height: 100vh; max-width: none; border-radius: 0; box-shadow: none; }
-  }
-
-  /* ---------- App bar ---------- */
-  .appbar { display: flex; align-items: center; gap: 6px; padding: 12px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .appbar .titles { flex: 1; min-width: 0; }
-  .appbar h1 { margin: 0; font-size: 17px; font-weight: 600; }
-  .appbar p { margin: 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .dirty { display: none; align-items: center; gap: 4px; color: var(--warn); font-size: 12px; }
-  .dirty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .is-dirty .dirty { display: inline-flex; }
-  .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: inline-grid; place-items: center; cursor: pointer; color: var(--ink); flex: none; }
-  .icon-btn:hover:not(:disabled) { background: var(--surface-2); }
-  .icon-btn:disabled { opacity: .3; }
-  .save { border: 0; background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 14px; padding: 0 16px; height: 44px; border-radius: 12px; cursor: pointer; }
-  .is-dirty .save { background: var(--accent); color: var(--accent-ink); }
-
-  .scroll { flex: 1; overflow-y: auto; }
-  .stack { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
-
-  /* ---------- Summary ---------- */
-  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat { background: var(--surface); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
-  .stat b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .stat span { font-size: 12px; color: var(--muted); }
-
-  /* ---------- Cards ---------- */
-  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
-  .card h3 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
-  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
-  .cap-tag { font-size: 11px; color: var(--muted); direction: ltr; background: var(--surface-2); padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
-  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn.danger { color: var(--warn); }
-  .btn.add { width: 100%; border-style: dashed; color: var(--accent); }
-  .btn.add:hover { background: var(--accent-soft); }
-  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 8px; border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 12px; }
-  .gentle { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-
-  /* ---------- 1.1 Selected music ---------- */
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .chip { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; }
-  .chip .x { width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; border-radius: 50%; }
-  .chip .x:hover { color: var(--warn); background: var(--surface); }
-
-  /* ---------- 1.2 Volume: value above the slider, quick picks below ---------- */
-  .readout { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
-  .readout output { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; line-height: 1; }
-  .readout span { font-size: 13px; color: var(--muted); }
-  .vol-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline: 2px; }
-  .vol-row svg { color: var(--muted); }
-  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; width: 100%; height: 8px; border-radius: 8px; cursor: pointer; margin: 0;
-    background: linear-gradient(to left, var(--accent) var(--pct, 40%), var(--line) var(--pct, 40%)); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  .quick button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; font-size: 13px; color: var(--ink-2); cursor: pointer; font-variant-numeric: tabular-nums; }
-  .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-
-  /* ---------- 1.3 Music timeline ---------- */
-  .bar { display: flex; height: 48px; border-radius: 12px; overflow: hidden; gap: 2px; background: var(--surface); }
-  .bar .blk { min-width: 0; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; font-size: 11.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
-  .bar .blk b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-  .bar .blk span { opacity: .85; }
-  .ruler { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 6px 2px 12px; font-variant-numeric: tabular-nums; }
-  .rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-  .seg { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; }
-  .seg .dot { width: 8px; height: 40px; border-radius: 4px; flex: none; }
-  .seg .meta { flex: 1; min-width: 0; }
-  .seg .meta b { display: block; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .seg .meta span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .order { display: flex; flex-direction: column; }
-  .order .icon-btn { width: 36px; height: 24px; border-radius: 8px; }
-  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); flex: none; }
-  .stepper button { width: 40px; height: 44px; border: 0; background: var(--surface-2); color: var(--ink); cursor: pointer; font-size: 18px; display: grid; place-items: center; }
-  .stepper button:hover:not(:disabled) { background: var(--line); }
-  .stepper button:disabled { opacity: .35; }
-  .stepper output { min-width: 46px; text-align: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  /* ---------- 1.4 Automatic volume ---------- */
-  .chart-wrap { border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 4px; margin-bottom: 12px; }
-  svg.chart { width: 100%; height: 130px; display: block; overflow: visible; }
-  .chart-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 2px 4px 0; font-variant-numeric: tabular-nums; }
-  .change { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
-  .change .num { width: 28px; height: 28px; margin-top: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
-  .change .fields { display: flex; flex-wrap: wrap; gap: 8px 10px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 11.5px; color: var(--muted); }
-  .change .icon-btn { margin-top: 12px; }
-
-  /* ---------- 1.5 Sync ---------- */
-  .sync { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .sync:first-of-type { border-top: 0; padding-top: 0; }
-  .sync .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
-  .sync .txt { flex: 1; min-width: 0; }
-  .sync .txt b { display: block; font-weight: 500; }
-  .sync .txt small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-  .sync.locked .ico { background: var(--surface-2); color: var(--muted); }
-  .switch { position: relative; width: 48px; height: 30px; flex: none; }
-  .switch input { position: absolute; inset: -7px -2px; width: calc(100% + 4px); height: calc(100% + 14px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; border-radius: 30px; background: var(--line); transition: background .2s; pointer-events: none; }
-  .switch span::before { content: ""; position: absolute; width: 24px; height: 24px; right: 3px; top: 3px; border-radius: 50%; background: #fbfaf8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::before { transform: translateX(-18px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .lock { color: var(--muted); display: grid; place-items: center; width: 48px; }
-
-  /* ---------- Library sheet ---------- */
-  .sheet-scrim { position: absolute; inset: 0; background: rgba(10, 14, 18, .45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
-  .sheet { position: absolute; inset-inline: 0; bottom: 0; max-height: 82%; background: var(--surface); z-index: 11; border-radius: 22px 22px 0 0;
-    display: flex; flex-direction: column; transform: translateY(100%); transition: transform .25s ease; visibility: hidden; }
-  .sheet-open .sheet-scrim { opacity: 1; pointer-events: auto; }
-  .sheet-open .sheet { transform: none; visibility: visible; }
-  .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 8px auto 4px; }
-  .sheet-head { display: flex; align-items: center; padding: 4px 8px 8px; gap: 8px; }
-  .sheet-head h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; padding-inline-start: 8px; }
-  .search { margin: 0 16px 10px; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border-radius: 12px; background: var(--surface-2); color: var(--muted); }
-  .search input { flex: 1; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; min-width: 0; }
-  .filters { display: flex; gap: 6px; padding: 0 16px 10px; overflow-x: auto; }
-  .filter { flex: none; font-size: 13px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
-  .filter[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .lib { overflow-y: auto; padding: 0 8px 16px; }
-  .item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; }
-  .item:hover { background: var(--surface-2); }
-  .item .play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; cursor: pointer; flex: none; }
-  .item .meta { flex: 1; min-width: 0; }
-  .item .meta b { display: block; font-weight: 500; }
-  .item .meta span { font-size: 12px; color: var(--muted); }
-  .item .addbtn { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; }
-  .item .addbtn.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-  /* ---------- Dialog & toast ---------- */
-  .scrim { position: absolute; inset: 0; background: rgba(10, 14, 18, .45); z-index: 30; display: none; align-items: flex-end; }
-  .scrim.open { display: flex; }
-  .dialog { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 16px 18px; }
-  .dialog h4 { margin: 0 0 4px; font-size: 17px; }
-  .dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-  .dialog .btn { width: 100%; margin-top: 8px; }
-  .toast { position: absolute; inset-inline: 16px; bottom: 24px; background: var(--ink); color: var(--surface); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 40; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
-  .toast.show { opacity: 1; transform: none; }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .drawer__head { display: flex; align-items: center; gap: var(--g2); padding: var(--g2) var(--g3); border-bottom: 1px solid var(--c-rule); }
+  .drawer__head h2 { flex: 1; margin: 0; font-size: var(--t-title); font-weight: 600; }
+  .find { display: flex; align-items: center; gap: var(--g1); height: 48px; margin: var(--g2) var(--g3); padding: 0 var(--g2); border: 1px solid var(--c-rule-2); border-radius: var(--k); background: var(--c-recess); color: var(--c-text-3); }
+  .find:focus-within { border-color: var(--c-signal); }
+  .find input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--c-text); }
+  .cats { display: flex; gap: var(--g1); padding: 0 var(--g3) var(--g2); overflow-x: auto; }
+  .cats .key { flex: none; min-height: 38px; }
+  .lib { flex: 1; overflow-y: auto; padding: 0 var(--g3) var(--g3); }
+  .lib__row { display: flex; align-items: center; gap: var(--g2); min-height: 60px; border-top: 1px solid var(--c-rule); }
+  .lib__row:first-child { border-top: 0; }
+  .lib__meta { flex: 1; min-width: 0; }
+  .lib__meta b { display: block; font-weight: 600; }
+  .lib__meta small { font: 500 var(--t-label)/1 var(--f-mono); color: var(--c-text-3); }
 </style>
 </head>
 <body>
-<div class="phone" id="phone">
+<div class="app" id="app">
 
-  <header class="appbar">
-    <button class="icon-btn" id="back" aria-label="חזרה"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-    <div class="titles">
-      <h1>מוזיקה</h1>
-      <p>תכנית טיפול · ערב רגוע <span class="dirty">לא נשמר</span></p>
-    </div>
-    <button class="save" id="save">שמירה</button>
+  <header class="top">
+    <button class="key key--icon" id="back" aria-label="חזרה לתכנית"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="top__id"><span class="code">01</span><h1>מוזיקה</h1></div>
+    <span class="top__state" id="saveState" aria-live="polite">נשמר</span>
+    <button class="key key--save" id="save">שמירה</button>
   </header>
 
-  <div class="scroll">
-    <div class="stack">
+  <aside class="monitor" aria-label="סיכום">
+    <div class="screen" id="screen" aria-hidden="true">
+      <span class="screen__tag" id="screenTag">VOL 40</span>
+      <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="screen__off">אין מוזיקה</span>
+    </div>
+    <dl class="meters" aria-live="polite">
+      <div class="meter"><dt>מוזיקה / תכנית</dt><dd class="num" id="sumTime"></dd></div>
+      <div class="meter"><dt>קטעים</dt><dd class="num" id="sumTracks"></dd></div>
+      <div class="meter"><dt>רכיבים עוקבים</dt><dd class="num" id="sumSync"></dd></div>
+    </dl>
+    <div class="monitor__ctl"><button class="key key--ghost" id="motion"></button></div>
+  </aside>
 
-      <div class="summary" aria-label="סיכום" aria-live="polite">
-        <div class="stat"><b id="sumTime">0</b><span>דקות בתכנית</span></div>
-        <div class="stat"><b id="sumTracks">0</b><span>קטעים</span></div>
-        <div class="stat"><b id="sumSync">0</b><span>רכיבים עוקבים</span></div>
+  <main class="deck">
+    <section class="mod" aria-labelledby="h11">
+      <div class="mod__head"><span class="mod__code">01.1</span><h2 class="mod__title" id="h11">בחירת מוזיקה</h2></div>
+      <p class="mod__desc">המוזיקה שנבחרה לתכנית.</p>
+      <div class="tags" id="tags"></div>
+      <button class="key key--wide" data-open-sheet>${PLUS}הוספת מוזיקה מהספרייה</button>
+    </section>
+
+    <section class="mod" aria-labelledby="h12">
+      <div class="mod__head"><span class="mod__code">01.2</span><h2 class="mod__title" id="h12">עוצמת שמע</h2></div>
+      <div class="fader">
+        <div class="fader__top"><label class="label" for="volume">בתחילת התכנית</label><output class="big" id="volumeOut" for="volume"></output></div>
+        <input id="volume" type="range" min="0" max="100" step="5" value="40" aria-label="עוצמת שמע">
+        <div class="fader__scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
       </div>
+      <div class="keys" id="quick" aria-label="בחירה מהירה"></div>
+      <p class="mod__foot"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>100% הוא הגבול הבטוח — לא ניתן לחרוג ממנו.</p>
+    </section>
 
-      <!-- 1.1 -->
-      <section class="card" aria-labelledby="h11">
-        <div class="head"><h3 id="h11">בחירת מוזיקה</h3><span class="cap-tag">1.1</span></div>
-        <p class="sub">המוזיקה שנבחרה לתכנית.</p>
-        <div class="chips" id="chips"></div>
-        <button class="btn add" data-open-sheet><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>הוספת מוזיקה מהספרייה</button>
-      </section>
+    <section class="mod mod--wide" aria-labelledby="h13">
+      <div class="mod__head"><span class="mod__code">01.3</span><h2 class="mod__title" id="h13">ציר זמן מוזיקה</h2></div>
+      <p class="mod__desc">מה מתנגן בכל שלב. גררו את הידיות בין הקטעים כדי לשנות את אורכם. משך התכנית נקבע במסך הראשי.</p>
+      <div class="rng" id="ribbon" role="group" aria-label="ציר הזמן של המוזיקה"></div>
+      <p class="fit" id="fit" aria-live="polite"></p>
+      <div class="rows" id="rows"></div>
+      <div id="rowsEmpty"></div>
+      <button class="key key--wide" data-open-sheet>${PLUS}הוספת קטע לציר הזמן</button>
+    </section>
 
-      <!-- 1.2 -->
-      <section class="card" aria-labelledby="h12">
-        <div class="head"><h3 id="h12">עוצמת שמע</h3><span class="cap-tag">1.2</span></div>
-        <p class="sub">העוצמה בתחילת התכנית.</p>
-        <div class="readout"><span>עוצמה</span><output id="volumeOut" for="volume">40%</output></div>
-        <div class="vol-row">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/></svg>
-          <input id="volume" type="range" min="0" max="100" step="5" value="40" aria-label="עוצמת שמע">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-        </div>
-        <div class="quick" id="quick" aria-label="בחירה מהירה"></div>
-        <p class="gentle"><svg class="i sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>100% הוא הגבול הבטוח — לא ניתן לחרוג ממנו.</p>
-      </section>
+    <section class="mod mod--wide" aria-labelledby="h14">
+      <div class="mod__head"><span class="mod__code">01.4</span><h2 class="mod__title" id="h14">שינוי עוצמה אוטומטי</h2></div>
+      <p class="mod__desc">העוצמה משתנה בהדרגה בזמנים שנקבעו.</p>
+      <div class="scope">
+        <svg id="chart" viewBox="0 0 360 150" preserveAspectRatio="none" role="img" aria-label="עוצמה לאורך התכנית"></svg>
+        <div class="ticks" id="chartX" style="margin-bottom:0"></div>
+      </div>
+      <div class="rows" id="changes"></div>
+      <div id="changesEmpty"></div>
+      <button class="key key--wide" id="addChange">${PLUS}הוספת שינוי עוצמה</button>
+    </section>
 
-      <!-- 1.3 -->
-      <section class="card" aria-labelledby="h13">
-        <div class="head"><h3 id="h13">ציר זמן מוזיקה</h3><span class="cap-tag">1.3</span></div>
-        <p class="sub">מה מתנגן בכל שלב בתכנית. משך התכנית נקבע לפי הקטעים.</p>
-        <div class="bar" id="bar"></div>
-        <div class="ruler" id="ruler"></div>
-        <div class="rows" id="rows"></div>
-        <button class="btn add" data-open-sheet><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>הוספת קטע לציר הזמן</button>
-      </section>
+    <section class="mod mod--wide" aria-labelledby="h15">
+      <div class="mod__head"><span class="mod__code">01.5</span><h2 class="mod__title" id="h15">סנכרון עם רכיבים אחרים</h2></div>
+      <p class="mod__desc">אילו רכיבים מגיבים למוזיקה. אפשר לשנות גם במסך של כל רכיב.</p>
+      <div class="line">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="15" r="4"/><circle cx="16" cy="7" r="3"/><circle cx="17.5" cy="16.5" r="2"/></svg></span>
+        <div class="line__txt"><b>עמוד בועות</b><small>עוצמה ← כמות הבועות ותנועתן</small></div>
+        <span class="sw"><input type="checkbox" data-sync-toggle checked aria-label="עמוד בועות עוקב אחרי המוזיקה"><span class="sw__face" data-off="ידני" data-on="עוקב" aria-hidden="true"></span></span>
+      </div>
+      <div class="line">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>
+        <div class="line__txt"><b>מקרנים</b><small>קצב ← מהירות הדפוס והסיבוב (בהדרגה) · רק במצב דינמי: קצב ← צבע · עוצמה ← בהירות</small></div>
+        <span class="sw"><input type="checkbox" data-sync-toggle checked aria-label="מקרנים עוקבים אחרי המוזיקה"><span class="sw__face" data-off="ידני" data-on="עוקב" aria-hidden="true"></span></span>
+      </div>
+      <div class="line">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
+        <div class="line__txt"><b>תאורת המגדל</b><small>רק במצב דינמי: קצב ← החלפת הצבעים · עוצמה ← בהירות</small></div>
+        <span class="sw"><input type="checkbox" data-sync-toggle checked aria-label="תאורת המגדל עוקבת אחרי המוזיקה"><span class="sw__face" data-off="ידני" data-on="עוקב" aria-hidden="true"></span></span>
+      </div>
+      <div class="line">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/></svg></span>
+        <div class="line__txt"><b>ריח</b><small>הריח אף פעם לא עוקב אחרי המוזיקה</small></div>
+        <span class="glyph" title="לא ניתן לשינוי" aria-label="לא ניתן לשינוי"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      </div>
+    </section>
+  </main>
 
-      <!-- 1.4 -->
-      <section class="card" aria-labelledby="h14">
-        <div class="head"><h3 id="h14">שינוי עוצמה אוטומטי</h3><span class="cap-tag">1.4</span></div>
-        <p class="sub">העוצמה משתנה בהדרגה בזמנים שנקבעו.</p>
-        <div class="chart-wrap">
-          <svg class="chart" id="chart" viewBox="0 0 360 130" preserveAspectRatio="none" role="img" aria-label="עוצמה לאורך התכנית"></svg>
-          <div class="chart-x" id="chartX"></div>
-        </div>
-        <div class="rows" id="changes"></div>
-        <button class="btn add" id="addChange"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>הוספת שינוי עוצמה</button>
-      </section>
-
-      <!-- 1.5 -->
-      <section class="card" aria-labelledby="h15">
-        <div class="head"><h3 id="h15">סנכרון עם רכיבים אחרים</h3><span class="cap-tag">1.5</span></div>
-        <p class="sub">אילו רכיבים מגיבים למוזיקה. אפשר לשנות גם במסך של כל רכיב.</p>
-
-        <div class="sync">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="15" r="4"/><circle cx="16" cy="7" r="3"/><circle cx="17.5" cy="16.5" r="2"/></svg></div>
-          <div class="txt"><b>עמוד בועות</b><small>עוצמה ← כמות הבועות ותנועתן</small></div>
-          <label class="switch"><input type="checkbox" class="syncToggle" checked aria-label="עמוד בועות עוקב אחרי המוזיקה"><span></span></label>
-        </div>
-
-        <div class="sync">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
-          <div class="txt"><b>מקרנים</b><small>קצב ← מהירות הדפוס והסיבוב (בהדרגה) ובהירות</small></div>
-          <label class="switch"><input type="checkbox" class="syncToggle" checked aria-label="מקרנים עוקבים אחרי המוזיקה"><span></span></label>
-        </div>
-
-        <div class="sync">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
-          <div class="txt"><b>תאורת המגדל</b><small>רק במצב דינמי: קצב ← החלפת הצבעים · עוצמה ← בהירות</small></div>
-          <label class="switch"><input type="checkbox" class="syncToggle" checked aria-label="תאורת המגדל עוקבת אחרי המוזיקה"><span></span></label>
-        </div>
-
-        <div class="sync locked">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/></svg></div>
-          <div class="txt"><b>ריח</b><small>הריח אף פעם לא עוקב אחרי המוזיקה</small></div>
-          <span class="lock" title="לא ניתן לשינוי" aria-label="לא ניתן לשינוי"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-        </div>
-      </section>
+  <!-- Library drawer -->
+  <div class="drawer-bg" data-close-sheet></div>
+  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+    <div class="drawer__head">
+      <h2 id="libTitle">ספריית מוזיקה</h2>
+      <button class="key key--icon" data-close-sheet aria-label="סגירה"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-  </div>
-
-  <!-- Library sheet -->
-  <div class="sheet-scrim" data-close-sheet></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="grab"></div>
-    <div class="sheet-head">
-      <h3 id="sheetTitle">ספריית מוזיקה</h3>
-      <button class="icon-btn" data-close-sheet aria-label="סגירה"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </div>
-    <label class="search">
-      <svg class="i sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <label class="find">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
       <input id="search" type="search" placeholder="חיפוש מוזיקה" aria-label="חיפוש מוזיקה">
     </label>
-    <div class="filters" id="filters" role="group" aria-label="קטגוריה"></div>
+    <div class="cats" id="filters" role="group" aria-label="קטגוריה"></div>
     <div class="lib" id="library"></div>
   </div>
 
-  <!-- Unsaved changes dialog -->
-  <div class="scrim" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
-    <div class="dialog">
-      <h4 id="leaveTitle">לצאת בלי לשמור?</h4>
+  <div class="modal" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+    <div class="modal__panel">
+      <span class="label">שינויים פתוחים</span>
+      <h2 id="leaveTitle">לצאת בלי לשמור?</h2>
       <p>השינויים במוזיקה עדיין לא נשמרו בתכנית.</p>
-      <button class="btn primary" data-leave="save">שמירה ויציאה</button>
-      <button class="btn danger" data-leave="discard">יציאה בלי לשמור</button>
-      <button class="btn" data-leave="stay">המשך עריכה</button>
+      <div class="modal__keys">
+        <button class="key key--primary" data-leave="save">שמירה ויציאה</button>
+        <button class="key key--danger" data-leave="discard">יציאה בלי לשמור</button>
+        <button class="key" data-leave="stay">המשך עריכה</button>
+      </div>
     </div>
   </div>
-
-  <div class="toast" id="toast" role="status"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="toastText"></span></div>
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
 </div>
 
+<script src="app.js"></script>
 <script>
+  document.querySelectorAll(".key").forEach(k => { k.innerHTML = k.innerHTML.replace("${PLUS}", ICON.plus); });
+
   const library = [
-    { id: 1, name: "גלים רגועים",   cat: "טבע",   len: "4:12" },
-    { id: 2, name: "גשם עדין",      cat: "טבע",   len: "6:05" },
-    { id: 3, name: "בוקר ביער",     cat: "טבע",   len: "5:30" },
-    { id: 4, name: "אור כוכבים",    cat: "רגיעה", len: "3:48" },
-    { id: 5, name: "נשימה איטית",   cat: "רגיעה", len: "7:20" },
-    { id: 6, name: "לילה בים",      cat: "שינה",  len: "8:00" },
-    { id: 7, name: "פסנתר שקט",     cat: "רגיעה", len: "4:40" },
-    { id: 8, name: "שיר ערש",       cat: "שינה",  len: "3:15" }
+    { id: 1, name: "גלים רגועים", cat: "טבע",   len: "4:12" },
+    { id: 2, name: "גשם עדין",    cat: "טבע",   len: "6:05" },
+    { id: 3, name: "בוקר ביער",   cat: "טבע",   len: "5:30" },
+    { id: 4, name: "אור כוכבים",  cat: "רגיעה", len: "3:48" },
+    { id: 5, name: "נשימה איטית", cat: "רגיעה", len: "7:20" },
+    { id: 6, name: "לילה בים",    cat: "שינה",  len: "8:00" },
+    { id: 7, name: "פסנתר שקט",   cat: "רגיעה", len: "4:40" },
+    { id: 8, name: "שיר ערש",     cat: "שינה",  len: "3:15" }
   ];
   const cats = ["הכול", ...new Set(library.map(t => t.cat))];
   const QUICK = [[25, "שקט"], [40, "רגוע"], [60, "בינוני"], [80, "חזק"]];
-  let filter = "הכול";
-  let playing = null;
-  let dirty = false;
+  let filter = "הכול", playing = null, motion = !REDUCED;
+  let segments = [{ trackId: 1, minutes: 5 }, { trackId: 5, minutes: 10 }, { trackId: 4, minutes: 5 }];
+  let changes = [{ at: 15, to: 20, fade: 2 }];
 
-  let segments = [ { trackId: 1, minutes: 5 }, { trackId: 5, minutes: 10 }, { trackId: 4, minutes: 5 } ];
-  let changes  = [ { at: 15, to: 20, fade: 2 } ];
-
-  const $ = id => document.getElementById(id);
+  const PLAN = PLAN_LEN.get();   /* set on the main screen, 10–60 minutes */
   const track = id => library.find(t => t.id === id);
   const total = () => segments.reduce((s, x) => s + x.minutes, 0);
   const baseVolume = () => Number($("volume").value);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const shades = [88, 55, 32, 18];
-  const shade = i => `color-mix(in srgb, var(--accent) ${shades[i % shades.length]}%, var(--surface))`;
-  const shadeInk = i => (i % shades.length) < 2 ? "var(--accent-ink)" : "var(--ink)";
-  const svgI = (d, cls = "i sm") => `<svg class="${cls}" viewBox="0 0 24 24">${d}</svg>`;
-  const ICON = {
-    up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
-    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    plus: '<path d="M5 12h14M12 5v14"/>', check: '<path d="M20 6 9 17l-5-5"/>',
-    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>', pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/>'
-  };
-  /* Stepper: bounds disable the buttons, so the limit is visible instead of silently ignored. */
-  const stepper = (key, value, unit, min, max, label) =>
-    `<div class="stepper" role="group" aria-label="${label}">
-       <button data-step="${key}:1" ${value >= max ? "disabled" : ""} aria-label="הגדלת ${label}">+</button>
-       <output>${value}${unit}</output>
+  const SHADES = [85, 58, 36, 20];
+  const shade = i => `color-mix(in srgb, var(--c-signal) ${SHADES[i % 4]}%, var(--c-recess))`;
+  const shadeInk = i => (i % 4) < 2 ? "var(--c-signal-ink)" : "var(--c-text)";
+  /* Spin: bounds disable the keys, so the limit is visible instead of silently ignored. */
+  const spin = (key, value, unit, min, max, label) =>
+    `<div class="spin" role="group" aria-label="${label}">
        <button data-step="${key}:-1" ${value <= min ? "disabled" : ""} aria-label="הקטנת ${label}">−</button>
+       <output>${value}${unit}</output>
+       <button data-step="${key}:1" ${value >= max ? "disabled" : ""} aria-label="הגדלת ${label}">+</button>
      </div>`;
-  function setDirty(v = true) { dirty = v; $("phone").classList.toggle("is-dirty", v); }
 
-  /* Summary */
-  function renderSummary() {
-    $("sumTime").textContent = total();
-    $("sumTracks").textContent = segments.length;
-    $("sumSync").textContent = document.querySelectorAll(".syncToggle:checked").length;
-  }
-
-  /* 1.1 selected music */
-  function renderChips() {
-    const ids = [...new Set(segments.map(s => s.trackId))];
-    $("chips").innerHTML = ids.length
-      ? ids.map(id => `<span class="chip">${track(id).name}<button class="x" data-remove-track="${id}" aria-label="הסרת ${track(id).name}">${svgI(ICON.x)}</button></span>`).join("")
-      : `<div class="empty" style="width:100%;margin:0">עדיין לא נבחרה מוזיקה.</div>`;
-  }
-
-  /* 1.2 volume */
-  function renderVolume() {
+  function renderMonitor() {
     const v = baseVolume();
-    $("volumeOut").textContent = v + "%";
-    $("volume").style.setProperty("--pct", v + "%");
-    $("volume").setAttribute("aria-valuetext", v + "%");
-    $("quick").innerHTML = QUICK.map(([q, n]) => `<button data-quick="${q}" aria-pressed="${q === v}">${n} · ${q}%</button>`).join("");
+    $("sumTime").textContent = `${total()}/${PLAN}`;
+    $("sumTracks").textContent = segments.length;
+    $("sumSync").textContent = document.querySelectorAll("[data-sync-toggle]:checked").length;
+    $("screen").classList.toggle("is-off", !segments.length);
+    $("screen").classList.toggle("is-paused", !motion);
+    $("screenTag").textContent = "VOL " + v;
+    [...$("eq").children].forEach((b, i) => b.style.setProperty("--v", Math.max(6, v * (.55 + ((i * 37) % 45) / 100))));
+    UI.motionKey($("motion"), motion);
   }
-  $("volume").addEventListener("input", () => { setDirty(); renderVolume(); renderChart(); });
 
-  /* 1.3 timeline */
+  function renderTags() {
+    const ids = [...new Set(segments.map(s => s.trackId))];
+    $("tags").innerHTML = ids.length
+      ? ids.map(id => `<span class="tag">${track(id).name}<button data-remove-track="${id}" aria-label="הסרת ${track(id).name}">${ICON.x}</button></span>`).join("")
+      : `<div class="void" style="width:100%">עדיין לא נבחרה מוזיקה.</div>`;
+  }
+
+  function renderVolume() {
+    const v = baseVolume(), r = $("volume");
+    UI.fill(r);
+    r.setAttribute("aria-valuetext", v + "%");
+    $("volumeOut").innerHTML = `${v}<small>%</small>`;
+    $("quick").innerHTML = QUICK.map(([q, n]) => `<button class="key" data-quick="${q}" aria-pressed="${q === v}">${n}<small>${q}%</small></button>`).join("");
+  }
+
+  /* Each segment's start and end minute on the plan */
+  const segSpans = () => { let at = 0; return segments.map(s => ({ s, from: at, to: (at += s.minutes) })); };
+
   function renderTimeline() {
-    const t = total();
-    $("bar").innerHTML = segments.length
-      ? segments.map((s, i) => `<div class="blk" style="flex:${s.minutes};background:${shade(i)};color:${shadeInk(i)}" title="${track(s.trackId).name}">
-          <b>${track(s.trackId).name}</b><span>${s.minutes} דק׳</span></div>`).join("")
-      : `<div class="blk" style="flex:1;background:var(--surface-2);color:var(--muted);align-items:center">ציר הזמן ריק</div>`;
-    $("ruler").innerHTML = `<span>0′</span><span>${Math.round(t / 2)}′</span><span>${t}′</span>`;
-
+    const t = total(), gap = PLAN - t, spans = segSpans();
+    const segs = spans.map(({ s, from, to }, i) => ({ key: i, from, to, pick: false, title: track(s.trackId).name, sub: `${s.minutes}′`, fill: shade(i), v: 1, ink: shadeInk(i) }));
+    if (gap > 0) segs.push({ key: "gap", from: t, to: PLAN, pick: false, off: true, title: "ללא מוזיקה", sub: `${gap}′` });
+    const handles = spans.map(({ s, from, to }, i) => i < spans.length - 1
+      ? { key: "b" + i, at: to, min: from + 1, max: spans[i + 1].to - 1, label: `הגבול בין ${track(s.trackId).name} ל${track(spans[i + 1].s.trackId).name}` }
+      : { key: "end", at: to, min: from + 1, max: from + 60, label: `סוף ${track(s.trackId).name}` });
+    UI.track($("ribbon"), { max: Math.max(t, PLAN), segs, handles, endAt: t > PLAN ? PLAN : undefined });
+    const fit = $("fit");
+    fit.classList.toggle("is-warn", t !== PLAN);
+    fit.textContent = t === PLAN ? `המוזיקה ממלאת את כל ${PLAN} הדקות של התכנית.`
+      : t < PLAN ? `חסרות ${gap} דקות מוזיקה — בסוף התכנית יהיה שקט.`
+      : `המוזיקה ארוכה מהתכנית ב־${t - PLAN} דקות — היא תיעצר בדקה ${PLAN}.`;
     let start = 0;
-    $("rows").innerHTML = segments.length ? segments.map((s, i) => {
+    $("rows").innerHTML = segments.map((s, i) => {
       const from = start; start += s.minutes;
-      return `<div class="seg">
-        <div class="order">
-          <button class="icon-btn" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="הקדמת ${track(s.trackId).name}">${svgI(ICON.up)}</button>
-          <button class="icon-btn" data-down="${i}" ${i === segments.length - 1 ? "disabled" : ""} aria-label="דחיית ${track(s.trackId).name}">${svgI(ICON.down)}</button>
+      return `<div class="trk">
+        <div class="trk__ord">
+          <button class="key" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="הקדמת ${track(s.trackId).name}">${ICON.up}</button>
+          <button class="key" data-down="${i}" ${i === segments.length - 1 ? "disabled" : ""} aria-label="דחיית ${track(s.trackId).name}">${ICON.down}</button>
         </div>
-        <span class="dot" style="background:${shade(i)}"></span>
-        <div class="meta"><b>${track(s.trackId).name}</b><span>דקה ${from} – ${start}</span></div>
-        ${stepper(`seg:${i}:minutes`, s.minutes, "′", 1, 60, "משך")}
-        <button class="icon-btn" data-del="${i}" aria-label="הסרת ${track(s.trackId).name} מציר הזמן">${svgI(ICON.trash)}</button>
+        <span class="trk__sw" style="background:${shade(i)}"></span>
+        <div class="trk__meta"><b>${track(s.trackId).name}</b><small>${String(from).padStart(2, "0")}′ — ${String(start).padStart(2, "0")}′</small></div>
+        ${spin(`seg:${i}:minutes`, s.minutes, "′", 1, 60, "משך")}
+        <button class="key key--icon key--danger" data-del="${i}" aria-label="הסרת ${track(s.trackId).name} מציר הזמן">${ICON.trash}</button>
       </div>`;
-    }).join("") : `<div class="empty">הוסיפו מוזיקה כדי לבנות את ציר הזמן.</div>`;
+    }).join("");
+    $("rowsEmpty").innerHTML = segments.length ? "" : `<div class="void" style="margin-bottom:var(--g2)">הוסיפו מוזיקה כדי לבנות את ציר הזמן.</div>`;
   }
 
-  /* 1.4 automatic volume */
   function renderChanges() {
-    const sorted = changes.map((c, i) => ({ c, i })).sort((a, b) => a.c.at - b.c.at);
-    $("changes").innerHTML = sorted.map(({ c, i }, n) => `<div class="change">
-        <span class="num">${n + 1}</span>
-        <div class="fields">
-          <div class="field"><label>בדקה</label>${stepper(`chg:${i}:at`, c.at, "′", 0, total(), "דקה")}</div>
-          <div class="field"><label>עוצמה חדשה</label>${stepper(`chg:${i}:to`, c.to, "%", 0, 100, "עוצמה")}</div>
-          <div class="field"><label>מעבר הדרגתי</label>${stepper(`chg:${i}:fade`, c.fade, "′", 0, 5, "מעבר")}</div>
+    const list = changes.map((c, i) => ({ c, i })).sort((a, b) => a.c.at - b.c.at);
+    $("changes").innerHTML = list.map(({ c, i }, n) => `<div class="chg">
+        <span class="chg__n">${String(n + 1).padStart(2, "0")}</span>
+        <div class="chg__f">
+          <div><label class="label">בדקה</label>${spin(`chg:${i}:at`, c.at, "′", 0, PLAN, "דקה")}</div>
+          <div><label class="label">עוצמה חדשה</label>${spin(`chg:${i}:to`, c.to, "%", 0, 100, "עוצמה")}</div>
+          <div><label class="label">מעבר הדרגתי</label>${spin(`chg:${i}:fade`, c.fade, "′", 0, 5, "מעבר")}</div>
         </div>
-        <button class="icon-btn" data-delc="${i}" aria-label="הסרת שינוי ${n + 1}">${svgI(ICON.trash)}</button>
-      </div>`).join("") || `<div class="empty">העוצמה נשארת קבועה לאורך כל התכנית.</div>`;
+        <button class="key key--icon key--danger" data-delc="${i}" aria-label="הסרת שינוי ${n + 1}">${ICON.trash}</button>
+      </div>`).join("");
+    $("changesEmpty").innerHTML = changes.length ? "" : `<div class="void" style="margin-bottom:var(--g2)">העוצמה נשארת קבועה לאורך כל התכנית.</div>`;
   }
-  $("addChange").addEventListener("click", () => {
-    changes.push({ at: clamp(Math.round(total() / 2), 0, total()), to: baseVolume(), fade: 1 });
-    setDirty(); renderAll();
-    toast("נוסף שינוי עוצמה — קבעו דקה ועוצמה");
-  });
 
-  /* Chart runs right-to-left, matching the timeline bar. */
+  /* The chart runs right-to-left, matching the timeline ribbon. */
   function renderChart() {
-    const W = 360, H = 130, padT = 10, padB = 6, t = Math.max(total(), 1);
+    const W = 360, H = 150, padT = 12, padB = 6, t = PLAN;
     const x = m => W - (m / t) * W;
     const y = v => H - padB - (v / 100) * (H - padT - padB);
-    const sorted = [...changes].sort((a, b) => a.at - b.at);
-    let cur = baseVolume(), pts = [[0, cur]];
-    for (const c of sorted) {
-      pts.push([c.at, cur]);
-      cur = c.to;
-      pts.push([Math.min(t, c.at + c.fade), cur]);
-    }
+    const list = [...changes].sort((a, b) => a.at - b.at);
+    let cur = baseVolume(); const pts = [[0, cur]];
+    for (const c of list) { pts.push([c.at, cur]); cur = c.to; pts.push([Math.min(t, c.at + c.fade), cur]); }
     pts.push([t, cur]);
     const line = pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
-    const area = `${x(0)},${y(0)} ${line} ${x(t)},${y(0)}`;
-    let start = 0, dividers = "";
-    segments.forEach((s, i) => {
-      start += s.minutes;
-      if (i < segments.length - 1) dividers += `<line x1="${x(start)}" y1="${padT}" x2="${x(start)}" y2="${H - padB}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-    });
-    const grid = `<line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="var(--line)"/>`;
-    $("chart").innerHTML = `
-      ${grid}${dividers}
-      <line x1="0" y1="${y(100)}" x2="${W}" y2="${y(100)}" stroke="var(--warn)" stroke-dasharray="4 4" opacity=".7"/>
-      <text x="4" y="${y(100) - 3}" font-size="10" fill="var(--warn)" text-anchor="start">גבול בטוח</text>
-      <polygon points="${area}" fill="var(--accent)" opacity=".12"/>
-      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      ${sorted.map(c => `<circle cx="${x(Math.min(t, c.at + c.fade))}" cy="${y(c.to)}" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}`;
+    let start = 0, grid = "";
+    for (const g of [25, 50, 75]) grid += `<line x1="0" y1="${y(g)}" x2="${W}" y2="${y(g)}" style="stroke:var(--c-rule)" stroke-dasharray="2 4"/>`;
+    segments.forEach((s, i) => { start += s.minutes; if (i < segments.length - 1 && start < t) grid += `<line x1="${x(start)}" y1="${padT}" x2="${x(start)}" y2="${H - padB}" style="stroke:var(--c-rule-2)"/>`; });
+    $("chart").innerHTML = `${grid}
+      <line x1="0" y1="${y(100)}" x2="${W}" y2="${y(100)}" style="stroke:var(--c-alert)" stroke-dasharray="5 4"/>
+      <text x="4" y="${y(100) - 4}" font-size="10" style="fill:var(--c-alert);font-family:var(--f-sans)">גבול בטוח</text>
+      <polygon points="${x(0)},${y(0)} ${line} ${x(t)},${y(0)}" style="fill:var(--c-signal)" opacity=".12"/>
+      <polyline points="${line}" fill="none" style="stroke:var(--c-signal)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      ${list.map(c => `<rect x="${x(Math.min(t, c.at + c.fade)) - 4}" y="${y(c.to) - 4}" width="8" height="8" style="fill:var(--c-recess);stroke:var(--c-signal)" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}`;
     $("chartX").innerHTML = `<span>0′</span><span>${Math.round(t / 2)}′</span><span>${t}′</span>`;
   }
 
-  /* Library sheet */
   function renderFilters() {
-    $("filters").innerHTML = cats.map(c => `<button class="filter" data-filter="${c}" aria-pressed="${c === filter}">${c}</button>`).join("");
+    $("filters").innerHTML = cats.map(c => `<button class="key" data-filter="${c}" aria-pressed="${c === filter}">${c}</button>`).join("");
   }
   function renderLibrary() {
-    const q = $("search").value.trim();
-    const inPlan = new Set(segments.map(s => s.trackId));
+    const q = $("search").value.trim(), inPlan = new Set(segments.map(s => s.trackId));
     const list = library.filter(t => (filter === "הכול" || t.cat === filter) && t.name.includes(q));
-    $("library").innerHTML = list.map(t => `<div class="item">
-        <button class="play" data-play="${t.id}" aria-label="${playing === t.id ? "עצירת" : "השמעת"} ${t.name}">${svgI(playing === t.id ? ICON.pause : ICON.play)}</button>
-        <div class="meta"><b>${t.name}</b><span>${t.cat} · ${t.len}</span></div>
-        <button class="addbtn ${inPlan.has(t.id) ? "done" : ""}" data-add="${t.id}" aria-label="הוספת ${t.name} לציר הזמן">${svgI(inPlan.has(t.id) ? ICON.check : ICON.plus)}${inPlan.has(t.id) ? "בתכנית" : "הוספה"}</button>
-      </div>`).join("") || `<div class="empty" style="margin:8px">לא נמצאה מוזיקה.</div>`;
+    $("library").innerHTML = list.map(t => `<div class="lib__row">
+        <button class="key key--icon" data-play="${t.id}" aria-pressed="${playing === t.id}" aria-label="${playing === t.id ? "עצירת" : "השמעת"} ${t.name}">${playing === t.id ? ICON.pause : ICON.play}</button>
+        <div class="lib__meta"><b>${t.name}</b><small>${t.cat} · ${t.len}</small></div>
+        <button class="key ${inPlan.has(t.id) ? "" : "key--primary"}" data-add="${t.id}" aria-label="הוספת ${t.name} לציר הזמן">${inPlan.has(t.id) ? ICON.check + "בתכנית" : ICON.plus + "הוספה"}</button>
+      </div>`).join("") || `<div class="void">לא נמצאה מוזיקה.</div>`;
   }
-  let sheetOpener = null;
-  const openSheet = el => { sheetOpener = el; $("phone").classList.add("sheet-open"); renderFilters(); renderLibrary(); setTimeout(() => $("search").focus(), 250); };
-  const closeSheet = () => { if (!$("phone").classList.contains("sheet-open")) return; $("phone").classList.remove("sheet-open"); playing = null; if (sheetOpener) sheetOpener.focus(); };
+  let opener = null;
+  const sheetOpen = () => $("app").classList.contains("sheet-open");
+  const openSheet = el => { opener = el; $("app").classList.add("sheet-open"); renderFilters(); renderLibrary(); setTimeout(() => $("search").focus(), 200); };
+  const closeSheet = () => { if (!sheetOpen()) return; $("app").classList.remove("sheet-open"); playing = null; if (opener) opener.focus(); };
+
+  function render() {
+    changes.forEach(c => { c.at = clamp(c.at, 0, PLAN); });
+    renderTags(); renderVolume(); renderTimeline(); renderChanges(); renderChart(); renderMonitor();
+  }
+
+  UI.shell({ savedMsg: "הגדרות המוזיקה נשמרו בתכנית" });
+  UI.bindTrack($("ribbon"), {
+    max: () => Math.max(total(), PLAN),
+    select: () => {},
+    /* A boundary trades minutes between its two neighbours; the end handle sets the last track's length. */
+    move: (key, m) => {
+      if (m !== null) {
+        const spans = segSpans();
+        if (key === "end") { const last = spans[spans.length - 1]; last.s.minutes = m - last.from; }
+        else { const i = +key.slice(1); spans[i].s.minutes = m - spans[i].from; spans[i + 1].s.minutes = spans[i + 1].to - m; }
+        UI.setDirty();
+      }
+      render();
+    }
+  });
+  $("volume").addEventListener("input", () => { UI.setDirty(); renderVolume(); renderChart(); renderMonitor(); });
   $("search").addEventListener("input", renderLibrary);
+  $("motion").addEventListener("click", () => { motion = !motion; renderMonitor(); });
+  $("addChange").addEventListener("click", () => {
+    changes.push({ at: Math.round(PLAN / 2), to: baseVolume(), fade: 1 });
+    UI.setDirty(); render();
+    UI.toast("נוסף שינוי עוצמה — קבעו דקה ועוצמה");
+  });
+  document.querySelectorAll("[data-sync-toggle]").forEach(t => t.addEventListener("change", () => { UI.setDirty(); renderMonitor(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
-  /* Toast */
-  let toastTimer;
-  function toast(msg) {
-    $("toastText").textContent = msg;
-    $("toast").classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
-  }
-
-  /* Events */
   document.addEventListener("click", e => {
     const el = e.target.closest("button, [data-close-sheet]");
     if (!el) return;
     const d = el.dataset;
-
     if ("openSheet" in d) return openSheet(el);
     if ("closeSheet" in d) return closeSheet();
     if (d.filter) { filter = d.filter; renderFilters(); return renderLibrary(); }
     if (d.play) { playing = playing === +d.play ? null : +d.play; return renderLibrary(); }
-    if (d.add) { segments.push({ trackId: +d.add, minutes: 5 }); setDirty(); renderAll(); renderLibrary(); return toast(`"${track(+d.add).name}" נוסף לציר הזמן`); }
-    if (d.removeTrack) { const n = track(+d.removeTrack).name; segments = segments.filter(s => s.trackId !== +d.removeTrack); setDirty(); renderAll(); return toast(`"${n}" הוסר מהתכנית`); }
-    if (d.quick) { $("volume").value = d.quick; setDirty(); renderVolume(); return renderChart(); }
-
-    if (d.up)   { const i = +d.up;   [segments[i - 1], segments[i]] = [segments[i], segments[i - 1]]; setDirty(); return renderAll(); }
-    if (d.down) { const i = +d.down; [segments[i + 1], segments[i]] = [segments[i], segments[i + 1]]; setDirty(); return renderAll(); }
-    if (d.del)  { segments.splice(+d.del, 1); setDirty(); return renderAll(); }
-    if (d.delc) { changes.splice(+d.delc, 1); setDirty(); return renderAll(); }
-
+    if (d.add) { segments.push({ trackId: +d.add, minutes: 5 }); UI.setDirty(); render(); renderLibrary(); return UI.toast(`"${track(+d.add).name}" נוסף לציר הזמן`); }
+    if (d.removeTrack) { const n = track(+d.removeTrack).name; segments = segments.filter(s => s.trackId !== +d.removeTrack); UI.setDirty(); render(); return UI.toast(`"${n}" הוסר מהתכנית`); }
+    if (d.quick) { $("volume").value = d.quick; UI.setDirty(); renderVolume(); renderChart(); return renderMonitor(); }
+    if (d.up) { const i = +d.up; [segments[i - 1], segments[i]] = [segments[i], segments[i - 1]]; UI.setDirty(); return render(); }
+    if (d.down) { const i = +d.down; [segments[i + 1], segments[i]] = [segments[i], segments[i + 1]]; UI.setDirty(); return render(); }
+    if (d.del) { segments.splice(+d.del, 1); UI.setDirty(); return render(); }
+    if (d.delc) { changes.splice(+d.delc, 1); UI.setDirty(); return render(); }
     if (d.step) {
-      const [kind, i, field, dir] = d.step.split(":");
-      const sgn = +dir;
+      const [kind, i, field, dir] = d.step.split(":"), sgn = +dir;
       if (kind === "seg") segments[+i].minutes = clamp(segments[+i].minutes + sgn, 1, 60);
       if (kind === "chg") {
         const c = changes[+i];
-        if (field === "at")   c.at   = clamp(c.at + sgn, 0, total());
-        if (field === "to")   c.to   = clamp(c.to + sgn * 5, 0, 100);
+        if (field === "at") c.at = clamp(c.at + sgn, 0, PLAN);
+        if (field === "to") c.to = clamp(c.to + sgn * 5, 0, 100);
         if (field === "fade") c.fade = clamp(c.fade + sgn, 0, 5);
       }
-      setDirty();
-      return renderAll();
-    }
-
-    if (el.id === "save") { if (!dirty) return toast("אין שינויים לשמירה"); setDirty(false); return toast("הגדרות המוזיקה נשמרו בתכנית"); }
-    if (el.id === "back") { if (dirty) { $("leave").classList.add("open"); document.querySelector("[data-leave=save]").focus(); } else location.href = "index.html"; return; }
-    if (d.leave) {
-      $("leave").classList.remove("open");
-      if (d.leave === "save") { setDirty(false); toast("נשמר — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "discard") { setDirty(false); toast("השינויים בוטלו — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "stay") $("back").focus();
+      UI.setDirty(); return render();
     }
   });
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    if ($("leave").classList.contains("open")) { $("leave").classList.remove("open"); return $("back").focus(); }
-    closeSheet();
-  });
-  $("leave").addEventListener("click", e => { if (e.target === $("leave")) $("leave").classList.remove("open"); });
-  document.querySelectorAll(".syncToggle").forEach(t => t.addEventListener("change", () => { setDirty(); renderSummary(); }));
 
-  function renderAll() {
-    changes.forEach(c => c.at = clamp(c.at, 0, total()));
-    renderSummary(); renderChips(); renderVolume(); renderTimeline(); renderChanges(); renderChart();
-  }
-  renderAll();
+  render();
 </script>
 </body>
 </html>

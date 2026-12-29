@@ -1,5 +1,15 @@
 # msehomekit Application — Treatment Plan
 
+## Plan length
+
+- The plan lasts between 10 and 60 minutes.
+- The length is set once for the whole plan. Every component's timeline runs over the same length.
+
+## Same for the whole treatment
+
+- A component timeline (bubbles 2.3, projectors 3.7, vibrator 6.3) can be set as the same for the whole treatment: one setting from minute 0 to the end, instead of points along the timeline.
+- The timeline's points are kept, and come back when this is switched off.
+
 ## System Components
 
 1. Music
@@ -29,10 +39,14 @@
 
 - **3.1 Turn on / off**: switch the projectors on or off.
 - **3.2 Set pattern**: choose the projected pattern from the pattern wheel.
-- **3.3 Set colour**: choose the projection colour.
-- **3.4 Set pattern speed**: set how fast the projected pattern moves. Speed changes are always gradual (if not controlled by music).
-- **3.5 Set rotation speed**: set how fast the projector itself turns around. Speed changes are always gradual (if not controlled by music).
-- **3.6 Set brightness**: set how bright the projection is, within the safe limit (if not controlled by music).
+- **3.3 Set colour**: choose one of two modes:
+  - **One colour**: one fixed colour, with full control of the red, green and blue channels.
+  - **Dynamic**: the colour is replaced automatically, at a slow, fast, cyclic or random pace, or following the music. Changes are always gradual.
+- **3.4 Set pattern speed**: set how fast the pattern turns around itself, within the projection. Speed changes are always gradual (if not controlled by music).
+- **3.5 Set rotation speed**: set how fast the projector itself turns, which moves the projection around the room. Speed changes are always gradual (if not controlled by music).
+- **3.6 Set brightness**: choose one of two modes, within the safe limit:
+  - **Fixed**: set one brightness level.
+  - **Dynamic**: the brightness rises and falls automatically and gradually, at a slow or fast pace, or following the music.
 - **3.7 Projector timeline**: schedule the projectors' settings at each point in the plan (if not controlled by music).
 
 ## 4. Scent

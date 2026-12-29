@@ -2,386 +2,180 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תכנית טיפול — תאורת המגדל</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תאורת המגדל · תכנית טיפול</title>
+<link rel="stylesheet" href="styles.css">
 <style>
-  /* Calm, muted palette — shared with the other treatment-plan screens. */
-  :root {
-    --bg: #f2f0ec;
-    --surface: #fbfaf8;
-    --surface-2: #f0eee9;
-    --ink: #2b3034;
-    --ink-2: #4a5157;
-    --muted: #6e7479;
-    --line: #e2ded7;
-    --accent: #3f7f7a;
-    --accent-ink: #fbfaf8;
-    --accent-soft: #e2edeb;
-    --warn: #a4574d;
-    --night: #1d2326;
-    --rainbow: linear-gradient(to left, #c9604f, #d9a441, #5e9e6e, #3f7f7a, #4f74b8, #7a66c9, #d97f9b, #c9604f);
-    --shadow: 0 1px 2px rgba(40, 36, 30, .05), 0 6px 20px rgba(40, 36, 30, .05);
-    --radius: 18px;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-      --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-      --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141719; --surface: #1b1f22; --surface-2: #23282c; --ink: #e4e6e7; --ink-2: #c2c7cb;
-    --muted: #949ca2; --line: #2e3438; --accent: #6fb2ab; --accent-ink: #12201f; --accent-soft: #1f3331;
-    --warn: #d98a80; --night: #101416; --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
-  }
+  /* Preview: the tower glowing in the dark room */
+  .twr { --glow: transparent; --lvl: 1; position: relative; width: 100%; height: 100%; display: grid; place-items: end center; padding-bottom: 8%; }
+  .twr__halo { position: absolute; left: 50%; bottom: 10%; width: 110cqi; aspect-ratio: 1; margin-left: -55cqi; border-radius: 50%;
+    background: radial-gradient(circle, var(--halo, transparent), transparent 62%); opacity: var(--lvl); transition: background 1.2s ease, opacity .6s ease; }
+  .twr__aura { position: absolute; inset: 0; pointer-events: none; }
+  .twr__body { position: relative; width: 22cqi; height: 80%; }
+  .twr__cap { position: absolute; top: 0; left: 18%; right: 18%; height: 9%; background: linear-gradient(#d9d6cf, #b9b5ad); }
+  .twr__tube { position: absolute; top: 8%; left: 30%; right: 30%; bottom: 14%; overflow: hidden; background: #1b2124; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .twr__light { position: absolute; inset: 0; background: var(--glow); opacity: var(--lvl); transition: background 1.2s ease, opacity .6s ease; }
+  .twr__base { position: absolute; bottom: 0; left: 0; right: 0; height: 15%; background: linear-gradient(#d9d6cf, #a9a59d); }
+  .twr__base::after { content: ""; position: absolute; top: 35%; left: 14%; right: 14%; height: 12%; background: var(--glow); opacity: var(--lvl); transition: background 1.2s ease, opacity .6s ease; }
+  /* Dynamic colour — always smooth, never more than one change per second (no flashing) */
+  .c-slow :is(.twr__light, .twr__halo, .twr__base)   { animation: twr-hue 24s linear infinite; }
+  .c-fast :is(.twr__light, .twr__halo, .twr__base)   { animation: twr-hue 8s linear infinite; }
+  .c-cyclic :is(.twr__light, .twr__halo, .twr__base) { animation: twr-hue 10s ease-in-out infinite alternate; }
+  .c-random :is(.twr__light, .twr__halo, .twr__base) { animation: twr-wander 16s ease-in-out infinite; }
+  .c-music :is(.twr__light, .twr__halo, .twr__base)  { animation: twr-wander 7s ease-in-out infinite; }
+  @keyframes twr-hue { to { filter: hue-rotate(360deg); } }
+  @keyframes twr-wander { 23% { filter: hue-rotate(140deg); } 41% { filter: hue-rotate(60deg); } 67% { filter: hue-rotate(250deg); } }
+  /* Dynamic brightness — a gentle rise and fall */
+  .b-slow :is(.twr__body, .twr__aura)  { animation: twr-breathe 8s ease-in-out infinite; }
+  .b-fast :is(.twr__body, .twr__aura)  { animation: twr-breathe 3.5s ease-in-out infinite; }
+  .b-music :is(.twr__body, .twr__aura) { animation: twr-beat 2.4s ease-in-out infinite; }
+  @keyframes twr-breathe { 50% { opacity: .35; } }
+  @keyframes twr-beat { 30% { opacity: .5; } 55% { opacity: .9; } 75% { opacity: .45; } }
+  .screen.is-off .twr { --glow: transparent !important; --halo: transparent !important; }
+  .is-paused * { animation-play-state: paused !important; }
+  .meter .dot { display: inline-block; width: 10px; height: 10px; margin-inline-end: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.5 "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-    display: flex; justify-content: center; align-items: center; padding: 24px 16px;
-    -webkit-font-smoothing: antialiased;
-  }
-  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  svg.i.sm { width: 16px; height: 16px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-  button { font: inherit; color: inherit; }
-  [hidden] { display: none !important; }
 
-  .phone {
-    position: relative; width: 100%; max-width: 412px; height: min(880px, calc(100vh - 48px));
-    background: var(--bg); border-radius: 38px; overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 0 0 10px #23272a, 0 24px 60px rgba(0,0,0,.22);
-  }
-  @media (max-width: 480px) {
-    body { padding: 0; }
-    .phone { height: 100vh; max-width: none; border-radius: 0; box-shadow: none; }
-  }
-
-  /* ---------- App bar ---------- */
-  .appbar { display: flex; align-items: center; gap: 6px; padding: 12px 10px; background: var(--surface); }
-  .appbar .titles { flex: 1; min-width: 0; }
-  .appbar h1 { margin: 0; font-size: 17px; font-weight: 600; }
-  .appbar p { margin: 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .dirty { display: none; align-items: center; gap: 4px; color: var(--warn); font-size: 12px; }
-  .dirty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .is-dirty .dirty { display: inline-flex; }
-  .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: inline-grid; place-items: center; cursor: pointer; color: var(--ink); }
-  .icon-btn:hover { background: var(--surface-2); }
-  .save { border: 0; background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 14px; padding: 0 16px; height: 44px; border-radius: 12px; cursor: pointer; }
-  .is-dirty .save { background: var(--accent); color: var(--accent-ink); }
-
-  /* ---------- Live preview (always visible, outside the scroll area) ---------- */
-  .hero { display: flex; align-items: center; gap: 14px; padding: 12px 16px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .stage { position: relative; width: 84px; height: 132px; flex: none; border-radius: 18px; background: var(--night); display: grid; place-items: end center; padding-bottom: 10px; overflow: hidden; }
-  .tower { position: relative; width: 44px; height: 112px; }
-  .tower .dome { position: absolute; top: 0; left: 50%; width: 24px; height: 16px; margin-left: -12px; border-radius: 12px 12px 4px 4px; background: #e9e6e0; }
-  .tower .col { position: absolute; top: 14px; left: 50%; width: 20px; height: 76px; margin-left: -10px; border-radius: 6px; background: #2d3438; border: 1.5px solid rgba(255,255,255,.16); overflow: hidden; }
-  .tower .base { position: absolute; bottom: 0; left: 0; right: 0; height: 22px; border-radius: 10px; background: #e9e6e0; overflow: hidden; }
-  .tower .base::after { content: ""; position: absolute; inset-inline: 6px; top: 6px; height: 4px; border-radius: 2px; background: var(--glow, transparent); opacity: var(--lvl, 1); transition: background 1.2s ease, opacity .6s ease; }
-  .tower .light { position: absolute; inset: 0; background: var(--glow, transparent); opacity: var(--lvl, 1); transition: background 1.2s ease, opacity .6s ease; }
-  .halo-wrap { position: absolute; inset: 0; pointer-events: none; }
-  .stage .halo { position: absolute; left: 50%; bottom: 20px; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: radial-gradient(circle, var(--halo, transparent), transparent 65%); opacity: var(--lvl, 1); transition: background 1.2s ease, opacity .6s ease; }
-  /* Dynamic colour — always smooth; never more than one change per second (no flashing). */
-  .c-slow .light, .c-slow .halo, .c-slow .base::after       { animation: hue 24s linear infinite; }
-  .c-fast .light, .c-fast .halo, .c-fast .base::after       { animation: hue 8s linear infinite; }
-  .c-cyclic .light, .c-cyclic .halo, .c-cyclic .base::after { animation: hue 10s ease-in-out infinite alternate; }
-  .c-random .light, .c-random .halo, .c-random .base::after { animation: hueRandom 16s ease-in-out infinite; }
-  .c-music .light, .c-music .halo, .c-music .base::after    { animation: hueRandom 7s ease-in-out infinite; }
-  @keyframes hue { to { filter: hue-rotate(360deg); } }
-  @keyframes hueRandom { 0% { filter: hue-rotate(0); } 23% { filter: hue-rotate(140deg); } 41% { filter: hue-rotate(60deg); } 67% { filter: hue-rotate(250deg); } 100% { filter: hue-rotate(0); } }
-  /* Dynamic brightness — gentle rise and fall */
-  .b-slow  :is(.tower, .halo-wrap) { animation: breathe 8s ease-in-out infinite; }
-  .b-fast  :is(.tower, .halo-wrap) { animation: breathe 3.5s ease-in-out infinite; }
-  .b-music :is(.tower, .halo-wrap) { animation: beat 2.4s ease-in-out infinite; }
-  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-  @keyframes beat { 0%, 100% { opacity: 1; } 30% { opacity: .5; } 55% { opacity: .9; } 75% { opacity: .45; } }
-  .paused * { animation-play-state: paused !important; }
-  .stage .off-label { position: absolute; top: 10px; inset-inline: 0; text-align: center; color: #9aa2a8; font-size: 12px; display: none; }
-  .stage.off .off-label { display: block; }
-  .hero .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .hero .info small { color: var(--muted); font-size: 12px; }
-  .status { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); }
-  .pill .sw { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-  .pill.music { background: var(--accent-soft); color: var(--accent); }
-  .link-btn { border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 500; min-height: 44px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .follow { flex: none; width: 84px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    padding-inline-start: 14px; border-inline-start: 1px solid var(--line); text-align: center; }
-  .follow label[for] { font-size: 11.5px; line-height: 1.3; color: var(--ink-2); cursor: pointer; }
-  .follow small { font-size: 10.5px; line-height: 1.3; color: var(--muted); }
-  .follow-ico { width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
-
-  .scroll { flex: 1; overflow-y: auto; }
-  .stack { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
-
-  /* ---------- Cards ---------- */
-  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; transition: opacity .2s; }
-  .card h3 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
-  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
-  .cap-tag { font-size: 11px; color: var(--muted); direction: ltr; background: var(--surface-2); padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
-  .row { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-  .row .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
-  .row .txt { flex: 1; min-width: 0; }
-  .row .txt b { display: block; font-weight: 500; }
-  .row .txt small { display: block; color: var(--muted); font-size: 12.5px; }
-  /* Off: the cards stay readable, and a banner says how to turn the light back on. */
-  .is-off { opacity: .45; pointer-events: none; }
-
-  /* Switch */
-  .switch { position: relative; width: 48px; height: 30px; flex: none; }
-  .switch input { position: absolute; inset: -7px -2px; width: calc(100% + 4px); height: calc(100% + 14px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; border-radius: 30px; background: var(--line); transition: background .2s; pointer-events: none; }
-  .switch span::before { content: ""; position: absolute; width: 24px; height: 24px; right: 3px; top: 3px; border-radius: 50%; background: #fbfaf8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::before { transform: translateX(-18px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* ---------- Mode choice: two options, applies immediately ---------- */
-  .seg-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 14px; margin-bottom: 16px; }
-  .seg-ctl button { border: 0; background: transparent; min-height: 44px; border-radius: 11px; font-size: 14px; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-  .seg-ctl button[aria-checked="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-  .dotc { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-  .dotc.rb { background: conic-gradient(#c9604f, #d9a441, #5e9e6e, #4f74b8, #7a66c9, #c9604f); }
-  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-  .bars i { width: 3px; border-radius: 2px; background: currentColor; }
-
-  /* ---------- 5.2 One colour ---------- */
-  .chosen { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); margin-bottom: 14px; }
-  .chosen .big { width: 44px; height: 44px; border-radius: 12px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); transition: background .3s; }
-  .chosen b { display: block; font-weight: 600; font-size: 14px; }
-  .chosen code { font: 500 12px/1 ui-monospace, Menlo, monospace; color: var(--muted); direction: ltr; }
-  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 8px; }
-  .swatch { border: 0; background: transparent; padding: 4px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); min-height: 64px; border-radius: 12px; }
-  .swatch .c { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); position: relative; }
-  .swatch[aria-checked="true"] { color: var(--ink); font-weight: 600; }
-  .swatch[aria-checked="true"] .c { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
-  .swatch.custom .c { background: conic-gradient(#e66, #ec6, #6c6, #6cc, #66e, #c6c, #e66); }
-  .swatch.custom .c::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: var(--cc, var(--surface)); box-shadow: 0 0 0 2px var(--surface); }
-  .picker { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); flex-direction: column; align-items: center; gap: 8px; }
-  .picker.open { display: flex; }
-  .wheel { position: relative; width: 196px; aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
-    background: radial-gradient(closest-side, #fbfaf8, rgba(251,250,248,0)), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
-  .wheel .marker { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid #fbfaf8; box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
-  .picker small { font-size: 12px; color: var(--muted); text-align: center; }
-
-  /* ---------- Pace options (dynamic colour / dynamic brightness) ---------- */
-  .opt-label { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; font-weight: 500; }
-  .options { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; }
-  .opt { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; min-height: 64px; padding: 10px 2px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
-  .opt svg { width: 28px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
-  .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .dyn-strip { height: 14px; border-radius: 8px; background: var(--rainbow); background-size: 200% 100%; margin-bottom: 14px; }
-  .lvl-strip { height: 14px; border-radius: 8px; background: linear-gradient(to left, var(--accent), var(--accent-soft)); margin-bottom: 14px; }
-  .strip-slow   { animation: slide 16s linear infinite; }
-  .strip-fast   { animation: slide 6s linear infinite; }
-  .strip-cyclic { animation: slide 8s ease-in-out infinite alternate; }
-  .strip-random { animation: slide 11s cubic-bezier(.6,.1,.3,.9) infinite alternate; }
-  .strip-music  { animation: slide 5s ease-in-out infinite alternate; }
-  @keyframes slide { to { background-position: 200% 0; } }
-  .lvl-slow  { animation: breathe 8s ease-in-out infinite; }
-  .lvl-fast  { animation: breathe 3.5s ease-in-out infinite; }
-  .lvl-music { animation: beat 2.4s ease-in-out infinite; }
-  .gentle { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-
-  /* Music lock: controls stay visible and readable; the note says why and how to change it. */
-  .lock-note { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 6px 6px 6px 12px; margin-bottom: 10px; }
-  .lock-note span { flex: 1; padding-block: 4px; }
-  .lock-note button { border: 0; background: var(--surface); color: var(--accent); font-size: 12.5px; font-weight: 600; min-height: 36px; padding: 0 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
-  .locked .lock-note { display: flex; }
-  .locked .lockable { opacity: .5; pointer-events: none; }
-  .locked .opt[aria-checked="true"] { border-color: var(--line); background: var(--surface); color: var(--ink-2); font-weight: 500; }
-
-  /* ---------- 5.3 Fixed brightness: one level for all colours ---------- */
-  .readout { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
-  .readout output { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; line-height: 1; }
-  .readout span { font-size: 13px; color: var(--muted); }
-  .bright-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline: 2px; }
-  .bright-row svg { color: var(--muted); }
-  .bright-row input { flex: 1; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 8px; cursor: pointer; margin: 0;
-    background: linear-gradient(to left, var(--c, var(--accent)) var(--pct, 50%), var(--line) var(--pct, 50%)); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c, var(--accent)); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c, var(--accent)); }
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  .quick button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; font-size: 13px; color: var(--ink-2); cursor: pointer; font-variant-numeric: tabular-nums; }
-  .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-
-  /* ---------- Buttons, dialog, toast ---------- */
-  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn.danger { color: var(--warn); }
-  .scrim { position: absolute; inset: 0; background: rgba(10, 14, 18, .45); z-index: 30; display: none; align-items: flex-end; }
-  .scrim.open { display: flex; }
-  .dialog { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 16px 18px; }
-  .dialog h4 { margin: 0 0 4px; font-size: 17px; }
-  .dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-  .dialog .btn { width: 100%; margin-top: 8px; }
-  .toast { position: absolute; inset-inline: 16px; bottom: 24px; background: var(--ink); color: var(--surface); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 20; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
-  .toast.show { opacity: 1; transform: none; }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .dyn-strip, .lvl-strip { animation: none !important; } }
 </style>
 </head>
 <body>
-<div class="phone" id="phone">
+<div class="app">
 
-  <header class="appbar">
-    <button class="icon-btn" id="back" aria-label="חזרה"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-    <div class="titles">
-      <h1>תאורת המגדל</h1>
-      <p>תכנית טיפול · ערב רגוע <span class="dirty">לא נשמר</span></p>
-    </div>
-    <button class="save" id="save">שמירה</button>
+  <header class="top">
+    <button class="key key--icon" id="back" aria-label="חזרה לתכנית"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="top__id"><span class="code">05</span><h1>תאורת המגדל</h1></div>
+    <span class="top__state" id="saveState" aria-live="polite">נשמר</span>
+    <button class="key key--save" id="save">שמירה</button>
   </header>
 
-  <!-- Live preview + follow-music switch -->
-  <section class="hero" aria-label="תצוגה מקדימה">
-    <div class="stage" id="stage" aria-hidden="true">
-      <div class="halo-wrap"><div class="halo"></div></div>
-      <div class="tower"><div class="dome"></div><div class="col"><div class="light"></div></div><div class="base"></div></div>
-      <div class="off-label">כבויה</div>
+  <aside class="monitor" aria-label="תצוגה מקדימה">
+    <div class="screen" id="screen" aria-hidden="true">
+      <span class="screen__tag">LIVE</span>
+      <div class="twr" id="twr"><div class="twr__aura"><div class="twr__halo"></div></div><div class="twr__body"><div class="twr__cap"></div><div class="twr__tube"><div class="twr__light"></div></div><div class="twr__base"></div></div></div>
+      <span class="screen__off">כבויה</span>
     </div>
-    <div class="info">
-      <small>תצוגה מקדימה</small>
-      <div class="status" aria-live="polite">
-        <span class="pill"><span class="sw" id="pvSw"></span><span id="pvColour"></span></span>
-        <span class="pill" id="pvBright"></span>
+    <dl class="meters" aria-live="polite">
+      <div class="meter"><dt>צבע</dt><dd><span class="dot" id="pvDot"></span><span id="pvColour"></span></dd></div>
+      <div class="meter"><dt>בהירות</dt><dd id="pvBright"></dd></div>
+    </dl>
+    <div class="monitor__ctl">
+      <button class="key key--ghost" id="motion"></button>
+      <div class="follow">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <div class="follow__txt"><label for="follow">עוקב אחרי המוזיקה</label><small id="followHint"></small></div>
+        <span class="sw"><input type="checkbox" id="follow" aria-describedby="followHint"><span class="sw__face" data-off="ידני" data-on="עוקב" aria-hidden="true"></span></span>
       </div>
-      <button class="link-btn" id="motionBtn"></button>
     </div>
-    <div class="follow">
-      <span class="follow-ico"><svg class="i sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-      <label for="follow">עוקב אחרי המוזיקה</label>
-      <label class="switch"><input type="checkbox" id="follow" aria-describedby="followHint"><span></span></label>
-      <small id="followHint">רק במצב דינמי</small>
-    </div>
-  </section>
+  </aside>
 
-  <div class="scroll">
-    <div class="stack">
+  <main class="deck">
+    <section class="mod mod--wide mod--power" aria-label="הפעלה">
+      <div class="power">
+        <span class="glyph"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
+        <div class="power__txt"><b>תאורת המגדל</b><small><span class="num">05.1</span> · <span id="onSub"></span></small></div>
+        <span class="sw"><input type="checkbox" id="on" checked aria-label="הפעלת תאורת המגדל"><span class="sw__face" data-off="כבוי" data-on="פועל" aria-hidden="true"></span></span>
+      </div>
+    </section>
 
-      <!-- 5.1 -->
-      <div class="card">
-        <div class="row">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
-          <div class="txt"><b>תאורת המגדל</b><small><span id="onSub">הדלקה וכיבוי</span> · <span dir="ltr">5.1</span></small></div>
-          <label class="switch"><input type="checkbox" id="on" checked aria-label="הפעלת תאורת המגדל"><span></span></label>
-        </div>
+    <section class="mod" data-dep aria-labelledby="hCol">
+      <div class="mod__head"><span class="mod__code">05.2</span><h2 class="mod__title" id="hCol">צבע</h2></div>
+      <p class="mod__desc">צבע אחד קבוע, או צבעים שמתחלפים אוטומטית.</p>
+      <div class="keys keys--row" id="cmodeKeys" role="radiogroup" aria-label="אופן הצבע" style="--n:2">
+        <button class="key" role="radio" data-cmode="one"><span class="mode-dot" id="oneDot"></span>צבע אחד</button>
+        <button class="key" role="radio" data-cmode="dynamic"><span class="mode-dot rb"></span>דינמי</button>
       </div>
 
-      <!-- 5.2 Colour -->
-      <div class="card dep">
-        <div class="head"><h3>צבע</h3><span class="cap-tag">5.2</span></div>
-        <p class="sub">צבע אחד קבוע, או צבעים שמתחלפים אוטומטית.</p>
-        <div class="seg-ctl" role="radiogroup" aria-label="אופן הצבע" data-group="cmode">
-          <button role="radio" data-cmode="one"><span class="dotc" id="oneDot"></span>צבע אחד</button>
-          <button role="radio" data-cmode="dynamic"><span class="dotc rb"></span>דינמי</button>
-        </div>
-
-        <div id="cOne">
-          <div class="chosen">
-            <div class="big" id="bigSw"></div>
-            <div><b id="cName"></b><code id="hex"></code></div>
-          </div>
-          <div class="swatches" id="swatches" role="radiogroup" aria-label="בחירת צבע"></div>
-          <div class="picker" id="picker">
-            <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="גלגל צבעים" aria-valuemin="0" aria-valuemax="359"><span class="marker" id="marker"></span></div>
-            <small>גררו על הגלגל. החצים במקלדת מסובבים את הגוון.</small>
-          </div>
-        </div>
-
-        <div id="cDyn" class="music-sync" hidden>
-          <div class="dyn-strip" id="cStrip" aria-hidden="true"></div>
-          <div class="lock-note"><span>קצב המוזיקה קובע מתי הצבע מתחלף.</span><button data-unfollow>בחירת קצב ידני</button></div>
-          <p class="opt-label lockable">באיזה קצב הצבע מתחלף?</p>
-          <div class="options lockable" id="cPace" role="radiogroup" aria-label="קצב החלפת הצבע" style="--n:4" data-group="cpace"></div>
-          <p class="gentle"><svg class="i sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>המעבר בין צבעים תמיד הדרגתי, בלי הבהובים.</p>
+      <div id="cOne">
+        <div class="picked"><i id="bigSw"></i><div><b id="cName"></b><code id="hex"></code></div></div>
+        <div class="chips" id="swatches" role="radiogroup" aria-label="בחירת צבע"></div>
+        <div class="mixer mixer--col" id="picker" hidden>
+          <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="גלגל צבעים" aria-valuemin="0" aria-valuemax="359"><span class="wheel__m" id="marker"></span></div>
+          <small class="label">גררו על הגלגל · החצים מסובבים את הגוון</small>
         </div>
       </div>
 
-      <!-- 5.3 Brightness -->
-      <div class="card dep">
-        <div class="head"><h3>בהירות</h3><span class="cap-tag">5.3</span></div>
-        <p class="sub">בהירות אחת לכל הצבעים, או בהירות שעולה ויורדת.</p>
-        <div class="seg-ctl" role="radiogroup" aria-label="אופן הבהירות" data-group="bmode">
-          <button role="radio" data-bmode="fixed"><span class="bars"><i style="height:9px"></i><i style="height:9px"></i><i style="height:9px"></i></span>קבועה</button>
-          <button role="radio" data-bmode="dynamic"><span class="bars"><i style="height:5px"></i><i style="height:13px"></i><i style="height:8px"></i></span>דינמית</button>
+      <div id="cDyn" data-sync hidden>
+        <div class="strip strip--hue" id="cStrip" aria-hidden="true" style="margin-top:var(--g2)"></div>
+        <div class="lockbar"><span>קצב המוזיקה קובע מתי הצבע מתחלף.</span><button class="key" data-unfollow>בחירת קצב ידני</button></div>
+        <div class="lockable">
+          <p class="opt-q">באיזה קצב הצבע מתחלף?</p>
+          <div class="keys" id="cPace" role="radiogroup" aria-label="קצב החלפת הצבע" style="--n:4"></div>
         </div>
-
-        <div id="bFixed">
-          <div class="readout"><span>בהירות לכל הצבעים</span><output id="brightOut" for="bright"></output></div>
-          <div class="bright-row">
-            <svg class="i sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>
-            <input type="range" id="bright" min="5" max="100" step="5" aria-label="בהירות לכל הצבעים">
-            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          </div>
-          <div class="quick" id="quick" aria-label="בחירה מהירה"></div>
-        </div>
-
-        <div id="bDyn" class="music-sync" hidden>
-          <div class="lvl-strip" id="bStrip" aria-hidden="true"></div>
-          <div class="lock-note"><span>עוצמת המוזיקה קובעת את הבהירות.</span><button data-unfollow>בחירת קצב ידני</button></div>
-          <p class="opt-label lockable">באיזה קצב הבהירות משתנה?</p>
-          <div class="options lockable" id="bPace" role="radiogroup" aria-label="קצב שינוי הבהירות" style="--n:2" data-group="bpace"></div>
-        </div>
-        <p class="gentle"><svg class="i sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>100% הוא הגבול הבטוח — גם כשהמוזיקה שולטת.</p>
+        <p class="mod__foot"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>המעבר בין צבעים תמיד הדרגתי, בלי הבהובים.</p>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="scrim" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
-    <div class="dialog">
-      <h4 id="leaveTitle">לצאת בלי לשמור?</h4>
+    <section class="mod" data-dep aria-labelledby="hBr">
+      <div class="mod__head"><span class="mod__code">05.3</span><h2 class="mod__title" id="hBr">בהירות</h2></div>
+      <p class="mod__desc">בהירות אחת לכל הצבעים, או בהירות שעולה ויורדת.</p>
+      <div class="keys keys--row" id="bmodeKeys" role="radiogroup" aria-label="אופן הבהירות" style="--n:2">
+        <button class="key" role="radio" data-bmode="fixed"><span class="bars" aria-hidden="true"><b style="height:9px"></b><b style="height:9px"></b><b style="height:9px"></b></span>קבועה</button>
+        <button class="key" role="radio" data-bmode="dynamic"><span class="bars" aria-hidden="true"><b style="height:5px"></b><b style="height:14px"></b><b style="height:8px"></b></span>דינמית</button>
+      </div>
+
+      <div id="bFixed" style="margin-top:var(--g3)">
+        <div class="fader">
+          <div class="fader__top"><label class="label" for="bright">בהירות לכל הצבעים</label><output class="big" id="brightOut" for="bright"></output></div>
+          <input type="range" id="bright" min="5" max="100" step="5" aria-label="בהירות לכל הצבעים">
+          <div class="fader__scale" aria-hidden="true"><span>5</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        </div>
+        <div class="keys" id="quick" aria-label="בחירה מהירה"></div>
+      </div>
+
+      <div id="bDyn" data-sync hidden>
+        <div class="strip strip--lvl" id="bStrip" aria-hidden="true" style="margin-top:var(--g2)"></div>
+        <div class="lockbar"><span>עוצמת המוזיקה קובעת את הבהירות.</span><button class="key" data-unfollow>בחירת קצב ידני</button></div>
+        <div class="lockable">
+          <p class="opt-q">באיזה קצב הבהירות משתנה?</p>
+          <div class="keys" id="bPace" role="radiogroup" aria-label="קצב שינוי הבהירות" style="--n:2"></div>
+        </div>
+      </div>
+      <p class="mod__foot"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>100% הוא הגבול הבטוח — גם כשהמוזיקה שולטת.</p>
+    </section>
+  </main>
+
+  <div class="modal" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+    <div class="modal__panel">
+      <span class="label">שינויים פתוחים</span>
+      <h2 id="leaveTitle">לצאת בלי לשמור?</h2>
       <p>השינויים בתאורת המגדל עדיין לא נשמרו בתכנית.</p>
-      <button class="btn primary" data-leave="save">שמירה ויציאה</button>
-      <button class="btn danger" data-leave="discard">יציאה בלי לשמור</button>
-      <button class="btn" data-leave="stay">המשך עריכה</button>
+      <div class="modal__keys">
+        <button class="key key--primary" data-leave="save">שמירה ויציאה</button>
+        <button class="key key--danger" data-leave="discard">יציאה בלי לשמור</button>
+        <button class="key" data-leave="stay">המשך עריכה</button>
+      </div>
     </div>
   </div>
-
-  <div class="toast" id="toast" role="status"><svg class="i sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="toastText"></span></div>
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
 </div>
 
+<script src="app.js"></script>
 <script>
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const C_PACES = [
-    ["slow",   "איטי",   '<path d="M3 12c5 0 6-6 11-6s6 6 11 6"/>'],
-    ["fast",   "מהיר",   '<path d="M3 12c2 0 3-6 5.5-6S11 12 13.5 12 16 6 18.5 6 21 12 25 12"/>'],
-    ["cyclic", "מחזורי", '<path d="M5 9a5 5 0 1 0 5-5M10 4l-3-1M10 4 9 7"/><path d="M18 9a5 5 0 1 1 5 5"/>'],
-    ["random", "אקראי",  '<path d="M3 13l4-7 4 9 4-11 4 8 6-5"/>']
+    ["slow",   "איטי",   '<path d="M1 9c6 0 6-6 12-6s6 6 12 6"/>'],
+    ["fast",   "מהיר",   '<path d="M1 9c2 0 2-6 4-6s2 6 4 6 2-6 4-6 2 6 4 6 2-6 4-6 2 6 4 6"/>'],
+    ["cyclic", "מחזורי", '<path d="M5 13A5 5 0 1 1 13 9M13 9l-3-1M13 9l1-3"/><path d="M15 13a5 5 0 0 0 9-4"/>'],
+    ["random", "אקראי",  '<path d="M1 11l4-8 4 10 4-12 4 9 4-6 4 5"/>']
   ];
   const B_PACES = C_PACES.slice(0, 2);
   const paceName = k => C_PACES.find(p => p[0] === k)[1];
-  const RAINBOW_DOT = "conic-gradient(#c9604f, #d9a441, #5e9e6e, #4f74b8, #7a66c9, #c9604f)";
+  const RAINBOW = "conic-gradient(#c9604f, #d9a441, #5e9e6e, #4f74b8, #7a66c9, #c9604f)";
   const PRESETS = [
-    ["#3F7F7A", "טורקיז"], ["#4F74B8", "כחול רך"], ["#7A66C9", "סגול"], ["#D9A441", "ענבר"],
-    ["#F3E7D3", "לבן חם"], ["#5E9E6E", "ירוק"], ["#D97F9B", "ורוד"], ["#C9604F", "אדום רך"], ["#2E4A8C", "לילה"]
+    ["#3F7F7A", "טורקיז"], ["#4F74B8", "כחול רך"], ["#7A66C9", "סגול"], ["#D9A441", "ענבר"], ["#F3E7D3", "לבן חם"],
+    ["#5E9E6E", "ירוק"], ["#D97F9B", "ורוד"], ["#C9604F", "אדום רך"], ["#2E4A8C", "לילה"]
   ];
   const QUICK = [[25, "עדין"], [50, "בינוני"], [75, "בהיר"], [100, "מלא"]];
   const brightWord = v => v <= 30 ? "עדין" : v <= 60 ? "בינוני" : v <= 85 ? "בהיר" : "מלא";
 
-  /* colour: "one" (rgb) or "dynamic" (cPace).  brightness: "fixed" (one level for all colours) or "dynamic" (bPace).
+  /* colour: "one" (rgb) or "dynamic" (cPace). brightness: "fixed" (one level for all colours) or "dynamic" (bPace).
      With "follows the music" on, only the dynamic modes are driven by the music; one colour and fixed brightness stay as set. */
-  const state = {
-    on: true, follow: false, motion: !reduced, showPicker: false, dirty: false,
-    light: { cmode: "one", rgb: [63, 127, 122], cPace: "slow", bmode: "fixed", bright: 70, bPace: "slow" }
-  };
-
-  const $ = id => document.getElementById(id);
-  const L = () => state.light;
+  const S = { on: true, follow: false, motion: !REDUCED, showPicker: false,
+              L: { cmode: "one", rgb: [63, 127, 122], cPace: "slow", bmode: "fixed", bright: 70, bPace: "slow" } };
+  const L = () => S.L;
   const hex = ([r, g, b]) => "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
   const fromHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const css = rgb => `rgb(${rgb.join(",")})`;
   const presetName = rgb => (PRESETS.find(p => p[0] === hex(rgb)) || [0, "צבע מותאם"])[1];
-  function setDirty(v = true) { state.dirty = v; $("phone").classList.toggle("is-dirty", v); }
 
   function hsv2rgb(h, s, v) {
     const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
@@ -395,65 +189,51 @@
     return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx];
   }
 
-  /* ---------- Preview ---------- */
-  function renderPreview() {
-    const K = L(), s = $("stage");
-    const cDyn = K.cmode === "dynamic", bDyn = K.bmode === "dynamic";
-    const cP = state.follow ? "music" : K.cPace, bP = state.follow ? "music" : K.bPace;
+  function renderMonitor() {
+    const K = L(), cDyn = K.cmode === "dynamic", bDyn = K.bmode === "dynamic";
+    const cP = S.follow ? "music" : K.cPace, bP = S.follow ? "music" : K.bPace;
     const base = cDyn ? [63, 127, 122] : K.rgb;
-    s.className = "stage" + (!state.on ? " off" : "") + (!state.motion ? " paused" : "")
-      + (state.on && cDyn ? " c-" + cP : "") + (state.on && bDyn ? " b-" + bP : "");
-    s.style.setProperty("--glow", state.on ? `linear-gradient(to top, ${css(base)}, rgba(${base.join(",")},.55))` : "transparent");
-    s.style.setProperty("--halo", state.on ? `rgba(${base.join(",")},.35)` : "transparent");
-    s.style.setProperty("--lvl", bDyn ? 1 : (.25 + .75 * K.bright / 100).toFixed(2));
-
-    $("pvSw").style.background = cDyn ? RAINBOW_DOT : css(K.rgb);
-    $("pvColour").textContent = !state.on ? "כבויה" : cDyn ? `צבע דינמי · ${state.follow ? "לפי המוזיקה" : paceName(K.cPace)}` : presetName(K.rgb);
-    $("pvBright").textContent = bDyn ? `בהירות דינמית · ${state.follow ? "לפי המוזיקה" : paceName(K.bPace)}` : `בהירות ${K.bright}%`;
-    $("pvBright").classList.toggle("music", state.on && state.follow && bDyn);
-    $("pvColour").parentElement.classList.toggle("music", state.on && state.follow && cDyn);
-    $("followHint").textContent = !state.follow ? "רק במצב דינמי" : (cDyn || bDyn) ? "פעיל" : "אין מצב דינמי";
-
-    $("motionBtn").innerHTML = state.motion
-      ? '<svg class="i sm" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"/></svg>עצירת תנועה בתצוגה'
-      : '<svg class="i sm" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>הפעלת תנועה בתצוגה';
-    $("cStrip").className = "dyn-strip" + (state.motion ? " strip-" + cP : "");
-    $("bStrip").className = "lvl-strip" + (state.motion ? " lvl-" + (bP === "music" ? "music" : bP) : "");
+    $("screen").classList.toggle("is-off", !S.on);
+    $("screen").classList.toggle("is-paused", !S.motion);
+    $("twr").className = "twr" + (S.on && cDyn ? " c-" + cP : "") + (S.on && bDyn ? " b-" + bP : "");
+    $("twr").style.setProperty("--glow", S.on ? `linear-gradient(to top, ${css(base)}, rgba(${base.join(",")},.55))` : "transparent");
+    $("twr").style.setProperty("--halo", S.on ? `rgba(${base.join(",")},.38)` : "transparent");
+    $("twr").style.setProperty("--lvl", bDyn ? 1 : (.25 + .75 * K.bright / 100).toFixed(2));
+    $("pvDot").style.background = cDyn ? RAINBOW : css(K.rgb);
+    $("pvDot").hidden = !S.on;
+    $("pvColour").textContent = !S.on ? "כבויה" : cDyn ? `דינמי · ${S.follow ? "לפי המוזיקה" : paceName(K.cPace)}` : presetName(K.rgb);
+    $("pvColour").parentElement.classList.toggle("is-live", S.on && S.follow && cDyn);
+    $("pvBright").textContent = bDyn ? `דינמית · ${S.follow ? "לפי המוזיקה" : paceName(K.bPace)}` : `${K.bright}%`;
+    $("pvBright").classList.toggle("is-live", S.on && S.follow && bDyn);
+    $("followHint").textContent = !S.follow ? "פועל רק במצב דינמי" : (cDyn || bDyn) ? "פעיל" : "אין מצב דינמי — אין השפעה";
+    $("cStrip").className = "strip strip--hue" + (S.motion ? " s-" + cP : "");
+    $("bStrip").className = "strip strip--lvl" + (S.motion ? " l-" + bP : "");
+    UI.motionKey($("motion"), S.motion);
   }
 
-  /* ---------- Shared: radio options with roving focus ---------- */
-  function renderOptions(id, list, value, key) {
-    $(id).innerHTML = list.map(([k, t, path]) =>
-      `<button class="opt" role="radio" aria-checked="${k === value}" tabindex="${k === value ? 0 : -1}" data-${key}="${k}"><svg viewBox="0 0 28 18">${path}</svg>${t}</button>`).join("");
-  }
-  function syncSeg(group, value) {
-    document.querySelectorAll(`[data-group="${group}"] [role=radio]`).forEach(b => {
-      const on = b.dataset[group] === value;
-      b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
-    });
-  }
+  const paceKeys = (list, value, key) => list.map(([k, t, path]) =>
+    `<button class="key" role="radio" aria-checked="${k === value}" data-${key}="${k}"><svg viewBox="0 0 26 16" aria-hidden="true">${path}</svg>${t}</button>`).join("");
+  const syncModes = (attr, value) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute("aria-checked", String(b.dataset[attr] === value)));
 
-  /* ---------- 5.2 Colour ---------- */
   function renderColour() {
     const K = L(), rgb = K.rgb, cur = hex(rgb), isPreset = PRESETS.some(p => p[0] === cur), one = K.cmode === "one";
-    syncSeg("cmode", K.cmode);
+    syncModes("cmode", K.cmode);
     $("oneDot").style.background = css(rgb);
     $("cOne").hidden = !one;
     $("cDyn").hidden = one;
-    if (!one) return renderOptions("cPace", C_PACES, K.cPace, "cpace");
-
+    if (!one) { $("cPace").innerHTML = paceKeys(C_PACES, K.cPace, "cpace"); return; }
     $("bigSw").style.background = css(rgb);
     $("cName").textContent = presetName(rgb);
     $("hex").textContent = cur;
-    const customOn = !isPreset || state.showPicker;
+    const customOn = !isPreset || S.showPicker;
     $("swatches").innerHTML = PRESETS.map(([c, n]) =>
-      `<button class="swatch" role="radio" data-swatch="${c}" aria-checked="${c === cur && !state.showPicker}" tabindex="${c === cur ? 0 : -1}"><span class="c" style="background:${c}"></span>${n}</button>`).join("") +
-      `<button class="swatch custom" role="radio" data-custom aria-checked="${customOn}" aria-expanded="${state.showPicker}" tabindex="${isPreset ? -1 : 0}" style="--cc:${isPreset ? "var(--surface)" : cur}"><span class="c"></span>מותאם</button>`;
-    $("picker").classList.toggle("open", state.showPicker);
-    if (state.showPicker) requestAnimationFrame(() => {
+      `<button class="chip" role="radio" data-swatch="${c}" aria-checked="${c === cur && !S.showPicker}"><i style="background:${c}"></i>${n}</button>`).join("") +
+      `<button class="chip chip--custom" role="radio" data-custom aria-checked="${customOn}" aria-expanded="${S.showPicker}"><i></i>מותאם</button>`;
+    $("picker").hidden = !S.showPicker;
+    if (S.showPicker) requestAnimationFrame(() => {
       const [h, s] = rgb2hsv(rgb), r = $("wheel").clientWidth / 2;
       $("marker").style.left = (r + s * r * Math.sin(h * Math.PI / 180)) + "px";
-      $("marker").style.top  = (r - s * r * Math.cos(h * Math.PI / 180)) + "px";
+      $("marker").style.top = (r - s * r * Math.cos(h * Math.PI / 180)) + "px";
       $("marker").style.background = css(rgb);
       $("wheel").setAttribute("aria-valuenow", Math.round(h));
       $("wheel").setAttribute("aria-valuetext", `${presetName(rgb)} ${cur}`);
@@ -475,91 +255,53 @@
     setColour(hsv2rgb((h + step + 360) % 360, s || 1, 1));
   });
 
-  /* ---------- 5.3 Brightness ---------- */
   function renderBrightness() {
     const K = L(), fixed = K.bmode === "fixed";
-    syncSeg("bmode", K.bmode);
+    syncModes("bmode", K.bmode);
     $("bFixed").hidden = !fixed;
     $("bDyn").hidden = fixed;
-    if (!fixed) return renderOptions("bPace", B_PACES, K.bPace, "bpace");
-    $("bright").value = K.bright;
-    $("bright").style.setProperty("--pct", ((K.bright - 5) / 95 * 100) + "%");
-    $("bright").setAttribute("aria-valuetext", `${K.bright}% · ${brightWord(K.bright)}`);
-    $("brightOut").textContent = K.bright + "%";
-    $("quick").innerHTML = QUICK.map(([v, n]) => `<button data-quick="${v}" aria-pressed="${v === K.bright}">${n} · ${v}%</button>`).join("");
+    if (!fixed) { $("bPace").innerHTML = paceKeys(B_PACES, K.bPace, "bpace"); return; }
+    const r = $("bright");
+    r.value = K.bright; UI.fill(r);
+    r.setAttribute("aria-valuetext", `${K.bright}% · ${brightWord(K.bright)}`);
+    $("brightOut").innerHTML = `${K.bright}<small>%</small>`;
+    $("quick").innerHTML = QUICK.map(([v, n]) => `<button class="key" data-quick="${v}" aria-pressed="${v === K.bright}">${n}<small>${v}%</small></button>`).join("");
   }
 
-  /* ---------- States ---------- */
   function renderStates() {
-    document.querySelectorAll(".dep").forEach(el => el.classList.toggle("is-off", !state.on));
-    $("onSub").textContent = state.on ? "הדלקה וכיבוי" : "כבוי · ההגדרות נשמרות";
-    document.querySelectorAll(".music-sync").forEach(el => el.classList.toggle("locked", state.follow));
-    $("follow").checked = state.follow;
-    $("on").checked = state.on;
+    $("on").checked = S.on; $("follow").checked = S.follow;
+    $("onSub").textContent = S.on ? "הדלקה וכיבוי" : "כבוי · ההגדרות נשמרות";
+    document.querySelectorAll("[data-dep]").forEach(el => el.classList.toggle("is-dim", !S.on));
+    document.querySelectorAll("[data-sync]").forEach(el => el.classList.toggle("is-locked", S.follow));
   }
-  function renderAll() { renderColour(); renderBrightness(); renderStates(); renderPreview(); }
-  const changed = () => { setDirty(); renderPreview(); };
+  function render() { renderColour(); renderBrightness(); renderStates(); renderMonitor(); }
+  const changed = () => { UI.setDirty(); renderMonitor(); };
 
-  /* ---------- Events ---------- */
+  UI.shell({ savedMsg: "הגדרות תאורת המגדל נשמרו בתכנית" });
   $("bright").addEventListener("input", e => { L().bright = +e.target.value; renderBrightness(); changed(); });
-  $("on").addEventListener("change", e => { state.on = e.target.checked; setDirty(); renderStates(); renderPreview(); });
+  $("on").addEventListener("change", e => { S.on = e.target.checked; UI.setDirty(); renderStates(); renderMonitor(); });
   $("follow").addEventListener("change", e => {
-    state.follow = e.target.checked; setDirty(); renderAll();
-    const K = L();
-    if (state.follow && K.cmode !== "dynamic" && K.bmode !== "dynamic") toast("המוזיקה תשפיע רק כשהצבע או הבהירות במצב דינמי");
+    S.follow = e.target.checked; UI.setDirty(); render();
+    if (S.follow && L().cmode !== "dynamic" && L().bmode !== "dynamic") UI.toast("המוזיקה תשפיע רק כשהצבע או הבהירות במצב דינמי");
   });
+  $("motion").addEventListener("click", () => { S.motion = !S.motion; renderMonitor(); });
 
   document.addEventListener("click", e => {
-    const el = e.target.closest("button");
-    if (!el) return;
-    const d = el.dataset;
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
     if (d.cmode) { L().cmode = d.cmode; renderColour(); return changed(); }
     if (d.bmode) { L().bmode = d.bmode; renderBrightness(); return changed(); }
     if (d.cpace) { L().cPace = d.cpace; renderColour(); return changed(); }
     if (d.bpace) { L().bPace = d.bpace; renderBrightness(); return changed(); }
     if (d.quick) { L().bright = +d.quick; renderBrightness(); return changed(); }
-    if (d.swatch) { state.showPicker = false; return setColour(fromHex(d.swatch)); }
-    if ("custom" in d) { state.showPicker = !state.showPicker; return renderColour(); }
-    if ("unfollow" in d) { state.follow = false; setDirty(); renderAll(); return toast("המעקב אחרי המוזיקה כובה"); }
-    if ("turnon" in d) { state.on = true; setDirty(); renderStates(); renderPreview(); return toast("התאורה הודלקה"); }
-    if (el.id === "motionBtn") { state.motion = !state.motion; return renderPreview(); }
-    if (el.id === "save") { if (!state.dirty) return toast("אין שינויים לשמירה"); setDirty(false); return toast("הגדרות תאורת המגדל נשמרו בתכנית"); }
-    if (el.id === "back") { if (state.dirty) { $("leave").classList.add("open"); document.querySelector("[data-leave=save]").focus(); } else location.href = "index.html"; return; }
-    if (d.leave) {
-      $("leave").classList.remove("open");
-      if (d.leave === "save") { setDirty(false); toast("נשמר — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "discard") { setDirty(false); toast("השינויים בוטלו — חזרה לתכנית"); setTimeout(() => { location.href = "index.html"; }, 700); }
-      if (d.leave === "stay") $("back").focus();
-    }
+    if (d.swatch) { S.showPicker = false; return setColour(fromHex(d.swatch)); }
+    if ("custom" in d) { S.showPicker = !S.showPicker; return renderColour(); }
+    if ("unfollow" in d) { S.follow = false; UI.setDirty(); render(); return UI.toast("המעקב אחרי המוזיקה כובה"); }
   });
-
-  /* Radio groups: arrow keys move and select (RTL-aware). */
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("leave").classList.contains("open")) { $("leave").classList.remove("open"); return $("back").focus(); }
-    const btn = e.target.closest && e.target.closest('[role=radio]');
-    const group = btn && btn.closest('[role=radiogroup]');
-    if (!group || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-    e.preventDefault();
-    const items = [...group.querySelectorAll('[role=radio]')];
-    const dir = (e.key === "ArrowLeft" || e.key === "ArrowDown") ? 1 : -1;   // RTL: left = next
-    const next = items[(items.indexOf(btn) + dir + items.length) % items.length];
-    next.click();
-    const sel = group.id ? `#${group.id} [role=radio]` : `[data-group="${group.dataset.group}"] [role=radio]`;
-    const fresh = [...document.querySelectorAll(sel)][items.indexOf(next)];
-    (fresh || next).focus();
-  });
-  $("leave").addEventListener("click", e => { if (e.target === $("leave")) $("leave").classList.remove("open"); });
-
-  let toastTimer;
-  function toast(msg) {
-    $("toastText").textContent = msg;
-    $("toast").classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
-  }
-
   window.addEventListener("resize", renderColour);
-  renderAll();
+
+  render();
 </script>
 </body>
 </html>

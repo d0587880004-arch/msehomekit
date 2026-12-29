@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>משך התכנית · תכנית טיפול</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .len { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g3) var(--g4); }
+  .len__read { flex: 1; min-width: 160px; }
+  .len__read .big { display: block; font-size: clamp(48px, 6vw + 24px, 72px); }
+  .len .spin button { width: 56px; height: 56px; font-size: 24px; }
+  .len .keys { flex: 1 1 100%; margin: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <a class="key key--icon" id="back" href="index.html" aria-label="חזרה לשם התכנית"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+    <div class="top__id"><span class="code">02</span><h1>משך התכנית</h1></div>
+  </header>
+
+  <aside class="monitor" aria-label="התכנית">
+    <div class="screen" aria-hidden="true">
+      <span class="screen__tag">PLAN · 02/03</span>
+      <div class="plan">
+        <p class="plan__name" id="pvName"></p>
+        <div>
+          <div class="plan__rail" id="rail"></div>
+          <div class="plan__t"><span>00′</span><span id="railEnd"></span></div>
+        </div>
+      </div>
+    </div>
+    <dl class="meters">
+      <div class="meter"><dt>שם</dt><dd id="mName"></dd></div>
+      <div class="meter"><dt>משך</dt><dd class="num" id="mLen"></dd></div>
+      <div class="meter"><dt>שלב</dt><dd class="num">2/3</dd></div>
+    </dl>
+  </aside>
+
+  <main class="deck" aria-label="משך התכנית">
+    <section class="mod mod--wide" aria-label="שלבי התכנון">
+      <ol class="steps">
+        <li><a href="index.html"><b>01</b><span>שם</span></a></li>
+        <li aria-current="step"><b>02</b><span>משך</span></li>
+        <li><b>03</b><span>רכיבים</span></li>
+      </ol>
+    </section>
+
+    <section class="mod mod--wide" aria-labelledby="hLen">
+      <div class="mod__head"><span class="mod__code">02</span><h2 class="mod__title" id="hLen">כמה זמן יימשך הטיפול?</h2></div>
+      <p class="mod__desc">בין 10 ל־60 דקות. ציר הזמן של כל הרכיבים נמשך לאורך המשך הזה. אפשר לשנות אותו גם אחר כך.</p>
+      <div class="len">
+        <div class="len__read"><span class="label">משך</span><output class="big" id="lenOut" aria-live="polite"></output></div>
+        <div class="spin" role="group" aria-label="משך התכנית">
+          <button id="lenDown" aria-label="קיצור התכנית ב־5 דקות">−</button>
+          <output id="lenSpin"></output>
+          <button id="lenUp" aria-label="הארכת התכנית ב־5 דקות">+</button>
+        </div>
+        <div class="keys" id="lenQuick" aria-label="בחירה מהירה" style="--n:5"></div>
+      </div>
+    </section>
+
+    <section class="mod mod--wide" aria-label="המשך">
+      <div class="go">
+        <a class="key" href="index.html">חזרה</a>
+        <a class="key key--primary" id="next" href="plan.html">המשך לרכיבים<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const QUICK = [10, 20, 30, 45, 60];
+  let len = PLAN_LEN.get();
+  const name = PLAN_NAME.get();
+  $("pvName").textContent = name;
+  $("mName").textContent = name;
+
+  function render() {
+    $("lenOut").innerHTML = `${len}<small> דקות</small>`;
+    $("lenSpin").textContent = len + "′";
+    $("mLen").textContent = len + "′";
+    $("railEnd").textContent = len + "′";
+    $("rail").style.setProperty("--n", len);
+    $("rail").innerHTML = "<i></i>".repeat(len);
+    $("lenDown").disabled = len <= PLAN_LEN.MIN;
+    $("lenUp").disabled = len >= PLAN_LEN.MAX;
+    $("lenQuick").innerHTML = QUICK.map(q => `<button class="key" data-len="${q}" aria-pressed="${q === len}">${q}<small>דק׳</small></button>`).join("");
+  }
+  const setLen = n => { len = PLAN_LEN.set(n); render(); };
+  /* Steps snap to 5 minutes: 10, 15, 20 … 60 */
+  $("lenDown").addEventListener("click", () => setLen(Math.ceil(len / 5) * 5 - 5));
+  $("lenUp").addEventListener("click", () => setLen(Math.floor(len / 5) * 5 + 5));
+  $("lenQuick").addEventListener("click", e => { const b = e.target.closest("[data-len]"); if (b) setLen(+b.dataset.len); });
+  /* Save the shown value even if the user never touched it */
+  $("next").addEventListener("click", () => PLAN_LEN.set(len));
+  render();
+</script>
+</body>
+</html>
