@@ -50,6 +50,7 @@
       <div class="meter"><dt>שם</dt><dd id="mName"></dd></div>
       <div class="meter"><dt>משך</dt><dd class="num" id="mLen"></dd></div>
       <div class="meter"><dt>רכיבים</dt><dd class="num">6</dd></div>
+      <div class="meter"><dt>ברשימה</dt><dd id="mSaved"></dd></div>
     </dl>
   </aside>
 
@@ -101,7 +102,16 @@
       <span class="bay__t"><b>רטט</b><small>הדלקה · עוצמה · ציר זמן</small></span>
       <span class="bay__go" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
     </a>
+    <section class="mod mod--wide" aria-labelledby="hKeep">
+      <div class="mod__head"><span class="mod__code">04</span><h2 class="mod__title" id="hKeep">שמירת התכנית</h2></div>
+      <p class="mod__desc" id="keepDesc"></p>
+      <div class="go">
+        <button class="key key--primary" type="button" id="keep"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span id="keepTxt">שמירת התכנית</span></button>
+      </div>
+    </section>
   </main>
+
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
 </div>
 
 <script src="app.js"></script>
@@ -117,6 +127,24 @@
   $("railEnd").textContent = len + "′";
   $("rail").style.setProperty("--n", len);
   $("rail").innerHTML = "<i></i>".repeat(len);
+
+  /* Keep the plan: add it to the plans list (or update it there), then go to the home screen */
+  function renderKeep() {
+    const saved = PLANS.isSaved();
+    $("mSaved").textContent = saved ? "כן" : "עדיין לא";
+    $("mSaved").classList.toggle("is-live", saved);
+    $("keepTxt").textContent = saved ? "עדכון התכנית ברשימה" : "שמירת התכנית";
+    $("keepDesc").textContent = saved ? "התכנית כבר ברשימת התכניות. שמירה מעדכנת אותה שם."
+                                      : "התכנית תתווסף לרשימת התכניות, ואפשר יהיה לחזור אליה ממסך הבית.";
+  }
+  $("keep").addEventListener("click", () => {
+    $("keep").disabled = true;
+    const isNew = PLANS.save(name, len);
+    renderKeep();
+    UI.toast(isNew ? `"${name}" נוספה לרשימת התכניות` : `"${name}" עודכנה ברשימת התכניות`);
+    setTimeout(() => { location.href = "../index.html"; }, 900);
+  });
+  renderKeep();
 </script>
 </body>
 </html>

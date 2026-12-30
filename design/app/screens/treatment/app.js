@@ -47,6 +47,30 @@ const PLAN_NAME = {
   }
 };
 
+/* Saved plans list. The plan being built has an id once it is saved, so saving it
+   again updates the same entry instead of adding a copy. */
+const PLANS = {
+  KEY: "msehomekit.plans", CUR: "msehomekit.planId",
+  _read(k) { try { return localStorage.getItem(k); } catch (e) { return this["_" + k] || null; } },
+  _write(k, v) { this["_" + k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+  list() { try { const a = JSON.parse(this._read(this.KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+  currentId() { return this._read(this.CUR) || ""; },
+  isSaved() { const id = this.currentId(); return !!id && this.list().some(p => p.id === id); },
+  /* Adds the current plan, or updates it when it is already in the list. Returns true for a new entry. */
+  save(name, minutes) {
+    const list = this.list(), id = this.currentId(), at = new Date().toISOString().slice(0, 10);
+    const hit = id && list.find(p => p.id === id);
+    if (hit) { Object.assign(hit, { name, minutes, savedAt: at }); }
+    else {
+      const nid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      list.push({ id: nid, name, minutes, savedAt: at });
+      this._write(this.CUR, nid);
+    }
+    this._write(this.KEY, JSON.stringify(list));
+    return !hit;
+  }
+};
+
 const UI = {
   dirty: false,
 
@@ -74,10 +98,15 @@ const UI = {
   /* Top bar + leave dialog. */
   shell({ savedMsg }) {
     $("back").addEventListener("click", () => { if (this.dirty) this.openModal(); else this.home(); });
+    /* Saving returns to the plan's component list */
     $("save").addEventListener("click", () => {
-      if (!this.dirty) return this.toast("אין שינויים לשמירה");
+      if (this._leaving) return;
+      this._leaving = true;
+      $("save").disabled = true;
+      if (!this.dirty) { this.toast("אין שינויים — חזרה לתכנית"); return this.home(700); }
       this.setDirty(false);
-      this.toast(savedMsg);
+      this.toast(savedMsg + " — חזרה לתכנית");
+      this.home(700);
     });
     $("leave").addEventListener("click", e => {
       if (e.target === $("leave")) return this.closeModal(false);

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>msehomekit · בית</title>
+<style>
+  /* Home screen. Styles and script live in this page on their own: it does not
+     load anything from treatment/ or child/, it only links to their screens. */
+  :root {
+    --c-ground: #0e0f11; --c-panel: #16181b; --c-raise: #1f2226; --c-raise-2: #282c31; --c-recess: #0a0b0c; --c-screen: #050607;
+    --c-rule: #2a2e33; --c-rule-2: #3d424a;
+    --c-text: #eeede9; --c-text-2: #aeb1b6; --c-text-3: #8b9096;
+    --c-signal: #ffa04a; --c-signal-2: #ffb979; --c-signal-ink: #1d1005; --c-signal-wash: rgba(255, 160, 74, .12);
+    --c-alert: #ee8c7a;
+    --bevel: inset 0 1px 0 rgba(255, 255, 255, .07), 0 1px 0 rgba(0, 0, 0, .6), 0 2px 5px rgba(0, 0, 0, .35);
+    --press: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(0, 0, 0, .35);
+    --glow: 0 0 5px var(--c-signal), 0 0 14px rgba(255, 160, 74, .45);
+    --f-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+    --f-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
+    --t-label: 11px; --t-small: 13px; --t-body: 15px; --t-title: 18px; --t-head: 24px;
+    --g1: 6px; --g2: 12px; --g3: 18px; --g4: 24px; --g6: 36px;
+    --k: 3px; --hit: 44px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --c-ground: #e3e4e6; --c-panel: #f4f4f5; --c-raise: #fcfcfc; --c-raise-2: #eceef0; --c-recess: #dadcdf;
+      --c-rule: #cbced3; --c-rule-2: #adb2b9;
+      --c-text: #111315; --c-text-2: #454a51; --c-text-3: #5c6168;
+      --c-signal: #ad4a06; --c-signal-2: #c95c12; --c-signal-ink: #ffffff; --c-signal-wash: rgba(173, 74, 6, .09);
+      --c-alert: #a13b2b;
+      --bevel: inset 0 1px 0 #ffffff, 0 1px 0 rgba(0, 0, 0, .14), 0 2px 4px rgba(0, 0, 0, .07);
+      --press: inset 0 2px 3px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(0, 0, 0, .06);
+      --glow: 0 0 4px rgba(173, 74, 6, .7);
+      color-scheme: light;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--c-ground); }
+  body { margin: 0; min-height: 100vh; color: var(--c-text); font: 400 var(--t-body)/1.6 var(--f-sans); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--c-signal); outline-offset: 3px; }
+  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
+  .label { font: 500 var(--t-label)/1.3 var(--f-mono); letter-spacing: .14em; color: var(--c-text-3); }
+  .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+  /* Top bar */
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--g2); min-height: 60px;
+    padding: var(--g1) var(--g3); padding-top: max(var(--g1), env(safe-area-inset-top));
+    background: color-mix(in srgb, var(--c-ground) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--c-rule); }
+  .brand { flex: 1; display: flex; align-items: center; gap: var(--g1); margin: 0; font-size: var(--t-title); font-weight: 600; letter-spacing: -.01em; direction: ltr; justify-content: flex-end; }
+  .brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--c-signal); box-shadow: var(--glow); }
+  .key { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--g1); min-width: var(--hit); min-height: var(--hit); padding: 0 var(--g3);
+    border: 1px solid var(--c-rule-2); border-radius: var(--k); background: var(--c-raise); box-shadow: var(--bevel);
+    color: var(--c-text); font-size: var(--t-small); font-weight: 600; text-decoration: none; transition: background .1s; }
+  .key:hover { background: var(--c-raise-2); }
+  .key:active { box-shadow: var(--press); transform: translateY(1px); }
+  .key--icon { padding: 0; }
+  .key--primary { background: var(--c-signal); border-color: var(--c-signal); color: var(--c-signal-ink); }
+  .key--primary:hover { background: var(--c-signal-2); }
+
+  main { max-width: 760px; margin: 0 auto; padding: var(--g3) var(--g2) var(--g6); display: grid; gap: var(--g3); }
+  .panel { padding: var(--g3); border: 1px solid var(--c-rule); border-radius: 4px; background: var(--c-panel); }
+  .panel__head { display: flex; align-items: center; gap: var(--g2); margin-bottom: var(--g2); }
+  .panel__head h2 { flex: 1; margin: 0; font-size: var(--t-title); font-weight: 600; }
+  .more { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-small); font-weight: 600; color: var(--c-signal); text-decoration: none; }
+  .more:hover { text-decoration: underline; }
+  .more .ico { width: 15px; height: 15px; }
+
+  /* Hello */
+  .hello { margin: var(--g2) 0 0; font-size: var(--t-head); font-weight: 600; letter-spacing: -.01em; }
+  .hello + p { margin: 0; color: var(--c-text-2); font-size: var(--t-small); }
+
+  /* Child card */
+  .child { display: flex; align-items: center; gap: var(--g3); color: inherit; text-decoration: none; }
+  .avatar { position: relative; width: 72px; aspect-ratio: 1; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #3a2a1a, #120c06); box-shadow: 0 0 0 1px rgba(255, 160, 74, .35), 0 0 22px rgba(255, 160, 74, .18);
+    font: 600 28px/1 var(--f-sans); color: var(--c-signal); }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .child__txt { flex: 1; min-width: 0; }
+  .child__txt b { display: block; font-size: var(--t-title); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .child__txt small { display: block; font: 500 var(--t-small)/1.4 var(--f-mono); color: var(--c-text-3); }
+  .senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: var(--g3) 0 0; background: var(--c-rule); border: 1px solid var(--c-rule); }
+  .senses div { padding: var(--g1) var(--g2); background: var(--c-recess); }
+  .senses dt { font: 500 var(--t-label)/1.3 var(--f-mono); letter-spacing: .1em; color: var(--c-text-3); }
+  .senses dd { margin: 0; font-size: var(--t-small); font-weight: 600; }
+  .senses .is-avoid { color: var(--c-alert); }
+
+  /* Main action */
+  .start { display: flex; width: 100%; min-height: 64px; font-size: var(--t-body); }
+  .start .ico { width: 22px; height: 22px; }
+
+  /* Current plan */
+  .plan__name { margin: 0; font-size: var(--t-title); font-weight: 600; }
+  .plan__meta { margin: 0 0 var(--g2); font: 500 var(--t-small)/1.4 var(--f-mono); color: var(--c-text-3); }
+  .rail { display: grid; grid-template-columns: repeat(var(--n, 20), 1fr); gap: 1px; height: 8px; margin-bottom: var(--g3); }
+  .rail i { background: rgba(255, 160, 74, .28); }
+  .rail i:first-child { background: var(--c-signal); box-shadow: var(--glow); }
+  .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g1); margin: 0; padding: 0; list-style: none; }
+  @media (max-width: 460px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .part { display: flex; align-items: center; gap: var(--g1); min-height: 52px; padding: 0 var(--g2);
+    border: 1px solid var(--c-rule-2); border-radius: var(--k); background: var(--c-raise); box-shadow: var(--bevel);
+    color: var(--c-text); font-size: var(--t-small); font-weight: 600; text-decoration: none; }
+  .part:hover { background: var(--c-raise-2); }
+  .part b { font: 600 var(--t-label)/1 var(--f-mono); color: var(--c-signal); direction: ltr; }
+  .empty { margin: 0; padding: var(--g3) var(--g2); text-align: center; border: 1px dashed var(--c-rule-2); color: var(--c-text-3); font-size: var(--t-small); }
+
+  /* Saved plans */
+  .plans { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--c-rule); border: 1px solid var(--c-rule); }
+  .plan-row { display: flex; align-items: center; gap: var(--g2); width: 100%; min-height: 64px; padding: var(--g1) var(--g2);
+    border: 0; background: var(--c-panel); color: var(--c-text); text-align: start; }
+  .plan-row:hover { background: var(--c-raise); }
+  .plan-row__len { flex: none; display: grid; place-items: center; width: 48px; height: 40px; border: 1px solid var(--c-rule-2); border-radius: var(--k);
+    background: var(--c-recess); font: 600 var(--t-small)/1 var(--f-mono); color: var(--c-signal); direction: ltr; }
+  .plan-row__txt { flex: 1; min-width: 0; }
+  .plan-row__txt b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plan-row__txt small { display: block; font: 500 var(--t-small)/1.4 var(--f-mono); color: var(--c-text-3); }
+  .plan-row .ico { color: var(--c-text-3); }
+  .plan-row.is-cur .plan-row__txt small { color: var(--c-signal); }
+  .draft { display: inline-block; margin-inline-start: var(--g1); padding: 2px 6px; border: 1px solid var(--c-signal); border-radius: 2px;
+    font: 600 10px/1.2 var(--f-mono); letter-spacing: .06em; color: var(--c-signal); vertical-align: middle; }
+
+  /* Shortcuts to screens that are still to come */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g1); margin: 0; padding: 0; list-style: none; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { display: grid; justify-items: center; gap: 4px; width: 100%; min-height: 92px; padding: var(--g2) var(--g1);
+    border: 1px solid var(--c-rule); border-radius: var(--k); background: var(--c-panel); color: var(--c-text-2); font-size: var(--t-small); font-weight: 600; }
+  .tile .ico { width: 24px; height: 24px; color: var(--c-text-3); }
+  .tile small { font: 500 10px/1 var(--f-mono); letter-spacing: .1em; color: var(--c-text-3); }
+  .tile:hover { background: var(--c-raise); }
+
+  .notice { position: fixed; z-index: 60; bottom: max(var(--g3), env(safe-area-inset-bottom)); left: 50%;
+    display: flex; align-items: center; gap: var(--g2); width: max-content; max-width: calc(100% - 24px);
+    padding: var(--g2) var(--g3); border-radius: 2px; background: var(--c-text); color: var(--c-ground);
+    font-size: var(--t-small); font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .15s, transform .15s; }
+  .notice::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--c-signal); }
+  .notice.is-on { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <header class="top">
+    <p class="brand" aria-label="msehomekit"><i aria-hidden="true"></i>msehomekit</p>
+    <button class="key key--icon" type="button" data-soon="הגדרות" aria-label="הגדרות">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <div>
+      <h1 class="hello" id="hello">שלום</h1>
+      <p>מה עושים היום?</p>
+    </div>
+
+    <!-- The child -->
+    <section class="panel" aria-labelledby="hChild">
+      <div class="panel__head"><h2 id="hChild">הילד</h2><a class="more" href="child/index.html">פרופיל הילד<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+      <a class="child" href="child/index.html" aria-describedby="childAge">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span class="child__txt"><b id="childName"></b><small id="childAge"></small></span>
+      </a>
+      <dl class="senses">
+        <div><dt>מחפש</dt><dd id="seek"></dd></div>
+        <div><dt>נמנע</dt><dd class="is-avoid" id="avoid"></dd></div>
+      </dl>
+    </section>
+
+    <!-- Main action -->
+    <a class="key key--primary start" href="treatment/index.html" id="startNew">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>תכנון טיפול חדש
+    </a>
+
+    <!-- The current plan -->
+    <section class="panel" id="draftPanel" aria-labelledby="hPlan">
+      <div class="panel__head"><h2 id="hPlan">התכנית הנוכחית<span class="draft">טיוטה</span></h2><a class="more" id="planEdit" href="treatment/plan.html">עריכה<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+      <div id="plan">
+        <p class="plan__name" id="planName"></p>
+        <p class="plan__meta num" id="planMeta"></p>
+        <div class="rail" id="rail" aria-hidden="true"></div>
+        <ul class="parts" aria-label="רכיבי התכנית">
+          <li><a class="part" href="treatment/music.html"><b>01</b>מוזיקה</a></li>
+          <li><a class="part" href="treatment/bubble-column.html"><b>02</b>עמוד בועות</a></li>
+          <li><a class="part" href="treatment/projectors.html"><b>03</b>מקרנים</a></li>
+          <li><a class="part" href="treatment/scent.html"><b>04</b>ריח</a></li>
+          <li><a class="part" href="treatment/tower-lighting.html"><b>05</b>תאורת המגדל</a></li>
+          <li><a class="part" href="treatment/vibrator.html"><b>06</b>רטט</a></li>
+        </ul>
+      </div>
+      <p class="empty" id="draftNote">הטיוטה עוד לא ברשימה. שמרו אותה במסך רכיבי התכנית.</p>
+    </section>
+
+    <!-- Saved plans -->
+    <section class="panel" aria-labelledby="hPlans">
+      <div class="panel__head"><h2 id="hPlans">התכניות שלי</h2><span class="label num" id="plansCount"></span></div>
+      <ul class="plans" id="plans"></ul>
+      <p class="empty" id="noPlans" hidden>עדיין אין תכניות שמורות. התחילו ב"תכנון טיפול חדש".</p>
+    </section>
+
+    <!-- More -->
+    <section aria-labelledby="hMore">
+      <h2 class="label" id="hMore" style="margin:0 0 var(--g1)">עוד</h2>
+      <ul class="tiles">
+        <li><button class="tile" type="button" data-soon="מטפלים"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>מטפלים<small>בקרוב</small></button></li>
+        <li><button class="tile" type="button" data-soon="צ'אט עם המטפל"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט<small>בקרוב</small></button></li>
+        <li><button class="tile" type="button" data-soon="היסטוריית טיפולים"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>היסטוריה<small>בקרוב</small></button></li>
+        <li><button class="tile" type="button" data-soon="המכשיר"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>המכשיר<small>בקרוב</small></button></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
+
+<script>
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* The child, as saved on the child profile screen (the same sample child until one is saved). */
+  const SAMPLE = { name: "יואב", dob: "2018-04-12", photo: "",
+    prefs: { sound: "seek", light: "neutral", colour: "seek", scent: "avoid", vibration: "seek", movement: "neutral" } };
+  const SENSES = [["sound", "צליל"], ["light", "אור"], ["colour", "צבע"], ["scent", "ריח"], ["vibration", "רטט"], ["movement", "תנועה"]];
+  let child = SAMPLE;
+  try { const raw = read("msehomekit.child"); if (raw) child = Object.assign({}, SAMPLE, JSON.parse(raw)); } catch (e) {}
+
+  function ageText(dob, today = new Date()) {
+    const b = new Date(dob + "T00:00:00");
+    if (!dob || isNaN(b)) return "";
+    let m = (today.getFullYear() - b.getFullYear()) * 12 + today.getMonth() - b.getMonth();
+    if (today.getDate() < b.getDate()) m--;
+    if (m < 0) return "";
+    const y = Math.floor(m / 12), r = m % 12;
+    if (!y) return r === 1 ? "גיל חודש" : `גיל ${r} חודשים`;
+    return r ? `גיל ${y} ו-${r === 1 ? "חודש" : r + " חודשים"}` : `גיל ${y}`;
+  }
+
+  const name = (child.name || "").trim() || "ללא שם";
+  $("childName").textContent = name;
+  $("childAge").textContent = ageText(child.dob);
+  $("avatar").innerHTML = child.photo ? `<img src="${esc(child.photo)}" alt="">` : esc(name[0]);
+  const by = p => SENSES.filter(([k]) => (child.prefs || {})[k] === p).map(([, n]) => n).join(" · ") || "—";
+  $("seek").textContent = by("seek");
+  $("avoid").textContent = by("avoid");
+
+  const h = new Date().getHours();
+  $("hello").textContent = h < 12 ? "בוקר טוב" : h < 18 ? "צהריים טובים" : "ערב טוב";
+
+  /* Plans: the saved list, and the plan being built (a draft until it is saved). */
+  const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  let plans = [];
+  try { const a = JSON.parse(read("msehomekit.plans") || "[]"); if (Array.isArray(a)) plans = a; } catch (e) {}
+  const curId = read("msehomekit.planId") || "";
+  const planName = (read("msehomekit.planName") || "").trim();
+  const minutes = Math.min(60, Math.max(10, Number(read("msehomekit.planMinutes")) || 20));
+  const isDraft = !!planName && !plans.some(p => p.id === curId);
+
+  $("draftPanel").hidden = !isDraft;
+  if (isDraft) {
+    $("planName").textContent = planName;
+    $("planMeta").textContent = `${minutes} דקות · 6 רכיבים`;
+    $("rail").style.setProperty("--n", minutes);
+    $("rail").innerHTML = "<i></i>".repeat(minutes);
+  }
+
+  const dateText = iso => { const [y, m, d] = String(iso).split("-"); return d ? `${+d}.${+m}.${y}` : ""; };
+  const sorted = [...plans].sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+  $("plansCount").textContent = plans.length ? plans.length : "";
+  $("noPlans").hidden = plans.length > 0;
+  $("plans").hidden = !plans.length;
+  $("plans").innerHTML = sorted.map(p => `
+    <li><button class="plan-row${p.id === curId && !isDraft ? " is-cur" : ""}" type="button" data-open="${esc(p.id)}">
+      <span class="plan-row__len">${+p.minutes || 20}′</span>
+      <span class="plan-row__txt"><b>${esc(p.name)}</b><small>${p.id === curId && !isDraft ? "נפתחה לאחרונה · " : ""}נשמרה ${dateText(p.savedAt)}</small></span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button></li>`).join("");
+
+  /* Open a saved plan: it becomes the plan being edited */
+  $("plans").addEventListener("click", e => {
+    const b = e.target.closest("[data-open]");
+    const p = b && plans.find(x => x.id === b.dataset.open);
+    if (!p) return;
+    write("msehomekit.planId", p.id); write("msehomekit.planName", p.name); write("msehomekit.planMinutes", String(p.minutes));
+    location.href = "treatment/plan.html";
+  });
+  /* A new plan starts empty: no name, default length, not in the list yet */
+  $("startNew").addEventListener("click", () => {
+    ["msehomekit.planId", "msehomekit.planName", "msehomekit.planMinutes"].forEach(k => write(k, null));
+  });
+
+  /* Screens that are not built yet */
+  let t;
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-soon]");
+    if (!b) return;
+    $("noticeText").textContent = `${b.dataset.soon} — המסך הזה עוד לא מוכן`;
+    $("notice").classList.add("is-on");
+    clearTimeout(t); t = setTimeout(() => $("notice").classList.remove("is-on"), 2400);
+  });
+</script>
+</body>
+</html>
