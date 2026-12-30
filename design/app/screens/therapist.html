@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>msehomekit · בית (מטפל)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <p class="brand" aria-label="msehomekit"><i aria-hidden="true"></i>msehomekit</p>
+    <span class="role">מטפל</span>
+    <div class="top__end">
+      <a class="key key--icon" href="index.html" aria-label="החלפת תפקיד" title="החלפת תפקיד"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></a>
+      <button class="key key--icon" type="button" data-soon="הגדרות" aria-label="הגדרות" title="הגדרות">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <h1 class="hello" id="hello"></h1>
+      <p id="sub"></p>
+    </div>
+
+    <!-- 06 · 1.1 · Invitations -->
+    <section aria-labelledby="hInv" id="invites">
+      <h2 class="label" id="hInv" style="margin:0 0 var(--g1)">הזמנות</h2>
+      <div id="inviteList" style="display:grid;gap:var(--g1)"></div>
+    </section>
+
+    <!-- 06 · 1.2–1.3 · Families -->
+    <section class="panel" aria-labelledby="hFam">
+      <div class="panel__head"><h2 id="hFam">המשפחות שלי</h2><span class="label num" id="famCount"></span></div>
+      <ul class="families" id="families" aria-label="בחירת משפחה"></ul>
+      <p class="empty" id="noFamilies" hidden>עדיין אין משפחות. כשהורה יזמין אתכם, ההזמנה תופיע כאן.</p>
+    </section>
+
+    <div id="familyArea">
+      <!-- 06 · 1.4 · Switch child, 04 · 1 · Profile (view only) -->
+      <section class="panel" aria-labelledby="hChild">
+        <div class="panel__head"><h2 id="hChild">הילד</h2><button class="more" type="button" data-soon="פרופיל הילד (מטפל)">צפייה בפרופיל<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+        <ul class="chips" id="kids" aria-label="בחירת ילד"></ul>
+        <div class="child">
+          <span class="avatar" id="avatar" aria-hidden="true"></span>
+          <span class="child__txt"><b id="childName"></b><small id="childAge"></small></span>
+        </div>
+        <dl class="senses">
+          <div><dt>מחפש</dt><dd id="seek"></dd></div>
+          <div><dt>נמנע</dt><dd class="is-avoid" id="avoid"></dd></div>
+        </dl>
+      </section>
+
+      <!-- 04 · 3 · Treatment plans -->
+      <section class="panel" aria-labelledby="hPlans" style="margin-top:var(--g3)">
+        <div class="panel__head"><h2 id="hPlans">התכניות של <span id="plansChild"></span></h2><span class="label num" id="plansCount"></span></div>
+        <a class="key key--primary key--big" href="treatment/index.html" id="newPlan" style="margin-bottom:var(--g2)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>תכנית חדשה</a>
+        <ul class="plans" id="plans"></ul>
+        <p class="empty" id="noPlans" hidden>עדיין אין תכניות לילד הזה.</p>
+      </section>
+
+      <!-- More about this family -->
+      <section aria-labelledby="hMore" style="margin-top:var(--g3)">
+        <h2 class="label" id="hMore" style="margin:0 0 var(--g1)">עוד</h2>
+        <ul class="tiles">
+          <li><button class="tile" type="button" data-soon="צ'אט עם ההורים"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט<small>עם ההורים</small></button></li>
+          <li><button class="tile" type="button" data-soon="היסטוריית טיפולים"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>היסטוריה<small>בקרוב</small></button></li>
+          <li><button class="tile" type="button" id="leave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg>עזיבת המשפחה<small id="leaveName"></small></button></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal__panel">
+      <span class="label">אישור</span>
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText"></p>
+      <div class="modal__keys">
+        <button class="key key--danger" type="button" id="confirmOk"></button>
+        <button class="key" type="button" id="confirmNo">ביטול</button>
+      </div>
+    </div>
+  </div>
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
+
+<script src="app.js"></script>
+<script>
+  /* The therapist's state: which families they work with, open invitations, and what is selected */
+  const KEY = "msehomekit.therapist";
+  const S = Object.assign({ families: ["f1", "f2"], invites: ["f3"], family: "f1", child: "c1" }, STORE.json(KEY, {}));
+  const save = () => STORE.set(KEY, JSON.stringify(S));
+  const family = () => FAMILIES[S.family];
+
+  function fixSelection() {
+    if (!S.families.includes(S.family)) S.family = S.families[0] || "";
+    const f = family();
+    if (f && !f.children.includes(S.child)) S.child = f.children[0];
+  }
+
+  /* ---------- 06 · 1.1 · Invitations ---------- */
+  function renderInvites() {
+    $("invites").hidden = !S.invites.length;
+    $("inviteList").innerHTML = S.invites.map(id => {
+      const f = FAMILIES[id], kids = f.children.map(c => CHILDREN.get(c).name).join(", ");
+      return `<div class="invite">
+        <span class="invite__txt"><b>${esc(f.name)} מזמינה אתכם</b><small>${esc(f.parents)} · לעבודה עם ${esc(kids)}</small></span>
+        <span class="invite__keys">
+          <button class="key key--primary" type="button" data-accept="${id}">אישור</button>
+          <button class="key" type="button" data-decline="${id}">דחייה</button>
+        </span></div>`;
+    }).join("");
+  }
+
+  /* ---------- 06 · 1.2–1.3 · Families ---------- */
+  function renderFamilies() {
+    $("famCount").textContent = S.families.length || "";
+    $("noFamilies").hidden = S.families.length > 0;
+    $("familyArea").hidden = !S.families.length;
+    $("families").innerHTML = S.families.map(id => {
+      const f = FAMILIES[id], kids = f.children.map(c => CHILDREN.get(c).name).join(", ");
+      return `<li><button class="family" type="button" data-family="${id}" aria-pressed="${id === S.family}">
+        <b>${esc(f.name)}</b><small>${esc(f.parents)}</small><small>${esc(kids)}</small></button></li>`;
+    }).join("");
+  }
+
+  /* ---------- 06 · 1.4 · Switch child; the child's profile and plans ---------- */
+  function renderChildArea() {
+    const f = family();
+    if (!f) return;
+    $("kids").innerHTML = f.children.map(c => {
+      const k = CHILDREN.get(c);
+      return `<li><button class="chip" type="button" data-kid="${c}" aria-pressed="${c === S.child}"><span class="chip__dot" aria-hidden="true">${esc(k.name[0])}</span>${esc(k.name)}</button></li>`;
+    }).join("");
+    const child = CHILDREN.get(S.child);
+    renderChild(child, { name: "childName", age: "childAge", avatar: "avatar", seek: "seek", avoid: "avoid" });
+    $("plansChild").textContent = child.name;
+    $("leaveName").textContent = f.name;
+
+    const plans = PLANS.forChild(S.child);
+    $("plansCount").textContent = plans.length || "";
+    $("noPlans").hidden = plans.length > 0;
+    $("plans").hidden = !plans.length;
+    $("plans").innerHTML = plans.map(p => `
+      <li class="plan-row">
+        <span class="plan-row__len">${+p.minutes || 20}′</span>
+        <span class="plan-row__txt"><b>${esc(p.name)}</b><small>עודכנה ${dateText(p.savedAt)}</small></span>
+        <span class="plan-row__keys">
+          <button class="key" type="button" data-edit="${esc(p.id)}">עריכה</button>
+          <button class="key key--icon key--danger" type="button" data-del="${esc(p.id)}" aria-label="מחיקת ${esc(p.name)}">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </span>
+      </li>`).join("");
+  }
+
+  function render() {
+    fixSelection();
+    $("hello").textContent = `${greeting()}, ${THERAPIST.first}`;
+    $("sub").textContent = S.families.length ? `${S.families.length} משפחות · ${THERAPIST.role}` : THERAPIST.role;
+    renderInvites(); renderFamilies(); renderChildArea();
+  }
+
+  /* ---------- Wire up ---------- */
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-accept],[data-decline],[data-family],[data-kid],[data-edit],[data-del],#leave,#newPlan");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.accept) {
+      S.invites = S.invites.filter(x => x !== d.accept); S.families.push(d.accept); S.family = d.accept; S.child = FAMILIES[d.accept].children[0];
+      save(); render(); return UI.toast(`הצטרפתם ל${FAMILIES[d.accept].name} — ההורים קיבלו הודעה`);
+    }
+    if (d.decline) {
+      S.invites = S.invites.filter(x => x !== d.decline);
+      save(); render(); return UI.toast(`ההזמנה של ${FAMILIES[d.decline].name} נדחתה — ההורים קיבלו הודעה`);
+    }
+    if (d.family) { S.family = d.family; S.child = FAMILIES[d.family].children[0]; save(); render(); const n = document.querySelector(`[data-family="${d.family}"]`); if (n) n.focus(); return; }
+    if (d.kid) { S.child = d.kid; save(); render(); return; }
+    if (d.edit) {
+      const p = PLANS.forChild(S.child).find(x => x.id === d.edit);
+      if (p) { PLANS.edit(p); location.href = "treatment/plan.html"; }
+      return;
+    }
+    if (d.del) {
+      const p = PLANS.forChild(S.child).find(x => x.id === d.del);
+      if (!p) return;
+      const yes = await UI.confirm({ title: `למחוק את "${p.name}"?`, text: "התכנית תימחק לילד, וההורים לא יוכלו להפעיל אותה יותר.", ok: "מחיקת התכנית" });
+      if (!yes) return;
+      PLANS.remove(p.id); render(); return UI.toast(`"${p.name}" נמחקה`);
+    }
+    if (b.id === "newPlan") { PLANS.startNew(S.child); return; }   /* the link opens the planning screens */
+    if (b.id === "leave") {
+      const f = family();
+      const yes = await UI.confirm({ title: `לעזוב את ${f.name}?`, text: "תפסיקו לעבוד עם כל הילדים של המשפחה, וההורים יקבלו הודעה.", ok: "עזיבת המשפחה" });
+      if (!yes) return;
+      const name = f.name;
+      S.families = S.families.filter(x => x !== S.family); save(); render(); UI.toast(`עזבתם את ${name}`);
+    }
+  });
+  /* the kid chips get focus back after a re-render */
+  document.addEventListener("click", e => { const k = e.target.closest("[data-kid]"); if (k) setTimeout(() => { const n = document.querySelector(`[data-kid="${S.child}"]`); if (n) n.focus(); }); });
+
+  UI.soon();
+  render();
+</script>
+</body>
+</html>

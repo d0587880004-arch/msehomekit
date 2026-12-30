@@ -135,14 +135,14 @@
     $("mSaved").classList.toggle("is-live", saved);
     $("keepTxt").textContent = saved ? "עדכון התכנית ברשימה" : "שמירת התכנית";
     $("keepDesc").textContent = saved ? "התכנית כבר ברשימת התכניות. שמירה מעדכנת אותה שם."
-                                      : "התכנית תתווסף לרשימת התכניות, ואפשר יהיה לחזור אליה ממסך הבית.";
+                                      : "התכנית תתווסף לתכניות של הילד, וההורים יוכלו להפעיל אותה.";
   }
   $("keep").addEventListener("click", () => {
     $("keep").disabled = true;
     const isNew = PLANS.save(name, len);
     renderKeep();
     UI.toast(isNew ? `"${name}" נוספה לרשימת התכניות` : `"${name}" עודכנה ברשימת התכניות`);
-    setTimeout(() => { location.href = "../index.html"; }, 900);
+    setTimeout(() => { location.href = "../therapist.html"; }, 900);   /* planning is the therapist's: back to the therapist home */
   });
   renderKeep();
 </script>

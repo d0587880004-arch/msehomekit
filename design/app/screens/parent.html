@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>msehomekit · בית (הורה)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <p class="brand" aria-label="msehomekit"><i aria-hidden="true"></i>msehomekit</p>
+    <span class="role">הורה</span>
+    <div class="top__end">
+      <a class="key key--icon" href="index.html" aria-label="החלפת תפקיד" title="החלפת תפקיד"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></a>
+      <button class="key key--icon" type="button" data-soon="הגדרות" aria-label="הגדרות" title="הגדרות">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <h1 class="hello" id="hello"></h1>
+      <p>מה עושים היום?</p>
+    </div>
+
+    <!-- 02 · 2.1.4 · Switch child, 03 · the child -->
+    <section class="panel" aria-labelledby="hChild">
+      <div class="panel__head"><h2 id="hChild">הילד</h2><a class="more" href="child/index.html">פרופיל הילד<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+      <ul class="chips" aria-label="בחירת ילד">
+        <li><button class="chip" type="button" aria-pressed="true" id="chipChild"><span class="chip__dot" id="chipDot" aria-hidden="true"></span><span id="chipName"></span></button></li>
+        <li><button class="chip chip--add" type="button" data-soon="הוספת ילד"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת ילד</button></li>
+      </ul>
+      <a class="child" href="child/index.html" aria-describedby="childAge">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span class="child__txt"><b id="childName"></b><small id="childAge"></small></span>
+      </a>
+      <dl class="senses">
+        <div><dt>מחפש</dt><dd id="seek"></dd></div>
+        <div><dt>נמנע</dt><dd class="is-avoid" id="avoid"></dd></div>
+      </dl>
+    </section>
+
+    <!-- 03 · 6 · Treatment plans (from the therapist) -->
+    <section class="panel" aria-labelledby="hPlans">
+      <div class="panel__head"><h2 id="hPlans">התכניות של <span id="plansChild"></span></h2><span class="label num" id="plansCount"></span></div>
+      <p class="panel__desc">המטפל מכין את התכניות. בוחרים תכנית ומפעילים אותה.</p>
+      <ul class="plans" id="plans"></ul>
+      <p class="empty" id="noPlans" hidden>המטפל עוד לא הכין תכניות. אפשר לכתוב לו בצ'אט.</p>
+    </section>
+
+    <!-- 02 · 4 · Free play -->
+    <section class="panel" aria-labelledby="hFree">
+      <div class="panel__head"><h2 id="hFree">משחק חופשי</h2></div>
+      <p class="panel__desc">הפעלה בלי תכנית: שולטים ברכיבים ישירות. משחק חופשי לא נשמר בהיסטוריה של הילד.</p>
+      <button class="key key--big" type="button" data-soon="משחק חופשי"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg>התחלת משחק חופשי</button>
+    </section>
+
+    <!-- More -->
+    <section aria-labelledby="hMore">
+      <h2 class="label" id="hMore" style="margin:0 0 var(--g1)">עוד</h2>
+      <ul class="tiles">
+        <li><a class="tile" href="child/chat.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט<small>עם המטפלים</small></a></li>
+        <li><button class="tile" type="button" data-soon="מטפלים"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>מטפלים<small>בקרוב</small></button></li>
+        <li><button class="tile" type="button" data-soon="היסטוריית טיפולים"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>היסטוריה<small>בקרוב</small></button></li>
+        <li><button class="tile" type="button" data-soon="המכשיר"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg>המכשיר<small>בקרוב</small></button></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
+
+<script src="app.js"></script>
+<script>
+  const CHILD_ID = "c1";
+  const child = CHILDREN.get(CHILD_ID);
+  const name = (child.name || "").trim() || "הילד";
+
+  $("hello").textContent = greeting();
+  renderChild(child, { name: "childName", age: "childAge", avatar: "avatar", seek: "seek", avoid: "avoid" });
+  $("chipName").textContent = name;
+  $("chipDot").textContent = name[0];
+  $("plansChild").textContent = name;
+
+  /* The child's plans: play only — the parent cannot change or delete a plan */
+  const plans = PLANS.forChild(CHILD_ID);
+  $("plansCount").textContent = plans.length || "";
+  $("noPlans").hidden = plans.length > 0;
+  $("plans").hidden = !plans.length;
+  $("plans").innerHTML = plans.map(p => `
+    <li class="plan-row">
+      <span class="plan-row__len">${+p.minutes || 20}′</span>
+      <span class="plan-row__txt"><b>${esc(p.name)}</b><small>מאת ${esc(p.by || THERAPIST.name)} · עודכנה ${dateText(p.savedAt)}</small></span>
+      <span class="plan-row__keys"><button class="key key--primary" type="button" data-soon="הפעלת &quot;${esc(p.name)}&quot;" aria-label="הפעלת ${esc(p.name)}">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>הפעלה</button></span>
+    </li>`).join("");
+
+  UI.soon();
+</script>
+</body>
+</html>

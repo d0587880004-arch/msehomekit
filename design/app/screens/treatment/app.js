@@ -53,7 +53,19 @@ const PLANS = {
   KEY: "msehomekit.plans", CUR: "msehomekit.planId",
   _read(k) { try { return localStorage.getItem(k); } catch (e) { return this["_" + k] || null; } },
   _write(k, v) { this["_" + k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
-  list() { try { const a = JSON.parse(this._read(this.KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+  /* Same sample plans as the home screens, until anything is saved */
+  SAMPLE: [
+    { id: "s1", name: "ערב רגוע", minutes: 20, savedAt: "2026-12-20", childId: "c1", by: "דנה לוי" },
+    { id: "s2", name: "בוקר מעורר", minutes: 15, savedAt: "2026-12-27", childId: "c1", by: "דנה לוי" },
+    { id: "s3", name: "הרגעה לפני שינה", minutes: 30, savedAt: "2026-12-24", childId: "c2", by: "דנה לוי" }
+  ],
+  THERAPIST: "דנה לוי",
+  list() {
+    const raw = this._read(this.KEY);
+    if (raw === null) return this.SAMPLE.map(p => ({ ...p }));
+    try { const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  },
+  childId() { return this._read("msehomekit.planChild") || "c1"; },
   currentId() { return this._read(this.CUR) || ""; },
   isSaved() { const id = this.currentId(); return !!id && this.list().some(p => p.id === id); },
   /* Adds the current plan, or updates it when it is already in the list. Returns true for a new entry. */
@@ -63,7 +75,7 @@ const PLANS = {
     if (hit) { Object.assign(hit, { name, minutes, savedAt: at }); }
     else {
       const nid = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      list.push({ id: nid, name, minutes, savedAt: at });
+      list.push({ id: nid, name, minutes, savedAt: at, childId: this.childId(), by: this.THERAPIST });
       this._write(this.CUR, nid);
     }
     this._write(this.KEY, JSON.stringify(list));
