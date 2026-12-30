@@ -1,5 +1,9 @@
 # msehomekit Application — Treatment Plan
 
+## Who plans
+
+- Only the therapist creates and edits treatment plans. The parent plays them.
+
 ## Plan length
 
 - The plan lasts between 10 and 60 minutes.
