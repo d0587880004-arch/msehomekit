@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>msehomekit · בית</title>
 <style>
   /* Home screen. Styles and script live in this page on their own: it does not
@@ -131,6 +132,7 @@
   .tile small { font: 500 10px/1 var(--f-mono); letter-spacing: .1em; color: var(--c-text-3); }
   .tile:hover { background: var(--c-raise); }
 
+  .foot { margin: var(--g2) 0 0; text-align: center; font-size: var(--t-small); color: var(--c-text-3); }
   .notice { position: fixed; z-index: 60; bottom: max(var(--g3), env(safe-area-inset-bottom)); left: 50%;
     display: flex; align-items: center; gap: var(--g2); width: max-content; max-width: calc(100% - 24px);
     padding: var(--g2) var(--g3); border-radius: 2px; background: var(--c-text); color: var(--c-ground);
@@ -209,6 +211,7 @@
         <li><button class="tile" type="button" data-soon="המכשיר"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>המכשיר<small>בקרוב</small></button></li>
       </ul>
     </section>
+    <footer class="foot">חומר פנימי. נא לא להעביר הלאה. האתר מתעדכן אוטומטית מ-GitHub.</footer>
   </main>
 
   <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
