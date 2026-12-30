@@ -26,7 +26,10 @@ Background the parent wants to share, as a list of dated notes.
 
 ## 4. Chat with therapist
 
-The parent and the child's therapist exchange messages about this child.
+The parent chooses one of the child's therapists and chats with them about this child.
+
+- **4.1 Choose therapist**: pick a therapist from the list of this child's therapists.
+- **4.2 Chat**: exchange messages with the chosen therapist.
 
 ## 5. Therapists
 

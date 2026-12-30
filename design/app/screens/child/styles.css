@@ -363,3 +363,51 @@ textarea.field { min-height: 120px; padding: var(--g2); resize: vertical; font: 
 .note__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-add { padding-top: var(--g3); border-top: 1px solid var(--c-rule); }
 .note-add .go { margin-top: var(--g2); }
+
+/* ==========================================================================
+   Chat: choose a therapist, then chat with them
+   Phone: the list, or one conversation. Wide: the list beside the conversation.
+   ========================================================================== */
+.chat { display: grid; grid-template-columns: minmax(0, 1fr); height: calc(100dvh - var(--top-h)); }
+@media (min-width: 900px) { .chat { grid-template-columns: 320px minmax(0, 1fr); } }
+
+/* Therapist list */
+.who { overflow-y: auto; background: var(--c-panel); border-inline-end: 1px solid var(--c-rule); }
+.who__head { padding: var(--g3) var(--g3) var(--g1); }
+.who ul { margin: 0; padding: 0; list-style: none; }
+.who__item { display: flex; align-items: center; gap: var(--g2); width: 100%; min-height: 72px; padding: var(--g1) var(--g3);
+  border: 0; border-top: 1px solid var(--c-rule); background: transparent; color: var(--c-text); text-align: start; }
+.who__item:hover { background: var(--c-raise); }
+.who__item[aria-current="true"] { background: var(--c-recess); box-shadow: inset -3px 0 0 var(--c-signal); }
+.who__txt { flex: 1; min-width: 0; }
+.who__txt b { display: block; font-weight: 600; }
+.who__txt small, .who__last { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-small); color: var(--c-text-2); }
+.who__last { color: var(--c-text-3); }
+.face { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--c-rule-2); background: var(--c-raise-2); font: 600 var(--t-title)/1 var(--f-sans); color: var(--c-signal); }
+
+/* Conversation */
+.talk { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: var(--c-ground); }
+.talk__head { display: flex; align-items: center; gap: var(--g2); min-height: 64px; padding: var(--g1) var(--g2); border-bottom: 1px solid var(--c-rule); background: var(--c-panel); }
+.talk__head .who__txt b { font-size: var(--t-title); }
+.talk__empty { display: grid; place-items: center; height: 100%; padding: var(--g4); text-align: center; color: var(--c-text-3); }
+.msgs { margin: 0; padding: var(--g3) var(--g2); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: var(--g1); }
+.day { align-self: center; margin: var(--g2) 0 var(--g1); padding: 2px var(--g2); border-radius: 10px; background: var(--c-raise);
+  font: 500 var(--t-label)/1.6 var(--f-mono); letter-spacing: .06em; color: var(--c-text-3); }
+.msg { max-width: min(78%, 520px); padding: var(--g1) var(--g2); border-radius: 10px; }
+.msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg time { display: block; margin-top: 2px; font: 500 10px/1.2 var(--f-mono); color: var(--c-text-3); text-align: end; direction: ltr; }
+/* RTL: the parent's own messages sit on the left (end), the therapist's on the right (start) */
+.msg--them { align-self: flex-start; background: var(--c-raise); border: 1px solid var(--c-rule); border-start-start-radius: 2px; }
+.msg--me { align-self: flex-end; background: var(--c-signal-wash); border: 1px solid color-mix(in srgb, var(--c-signal) 40%, transparent); border-start-end-radius: 2px; }
+.send { display: flex; align-items: flex-end; gap: var(--g1); padding: var(--g2); padding-bottom: max(var(--g2), env(safe-area-inset-bottom)); border-top: 1px solid var(--c-rule); background: var(--c-panel); }
+.send textarea.field { min-height: var(--hit); max-height: 160px; padding: 10px var(--g2); resize: none; }
+.send .key { flex: none; }
+.send__meta { padding: 0 var(--g2) var(--g1); background: var(--c-panel); font-size: var(--t-small); }
+
+/* Phone: one part at a time */
+@media (max-width: 899px) {
+  .chat.is-talking .who { display: none; }
+  .chat:not(.is-talking) .talk { display: none; }
+}
+@media (min-width: 900px) { .talk__back { display: none; } }

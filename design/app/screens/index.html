@@ -130,6 +130,8 @@
   .tile .ico { width: 24px; height: 24px; color: var(--c-text-3); }
   .tile small { font: 500 10px/1 var(--f-mono); letter-spacing: .1em; color: var(--c-text-3); }
   .tile:hover { background: var(--c-raise); }
+  a.tile { text-decoration: none; }
+  a.tile .ico { color: var(--c-signal); }
 
   .foot { margin: var(--g2) 0 0; text-align: center; font-size: var(--t-small); color: var(--c-text-3); }
   .notice { position: fixed; z-index: 60; bottom: max(var(--g3), env(safe-area-inset-bottom)); left: 50%;
@@ -205,7 +207,7 @@
       <h2 class="label" id="hMore" style="margin:0 0 var(--g1)">עוד</h2>
       <ul class="tiles">
         <li><button class="tile" type="button" data-soon="מטפלים"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>מטפלים<small>בקרוב</small></button></li>
-        <li><button class="tile" type="button" data-soon="צ'אט עם המטפל"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט<small>בקרוב</small></button></li>
+        <li><a class="tile" href="child/chat.html"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>צ'אט<small>עם המטפלים</small></a></li>
         <li><button class="tile" type="button" data-soon="היסטוריית טיפולים"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>היסטוריה<small>בקרוב</small></button></li>
         <li><button class="tile" type="button" data-soon="המכשיר"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>המכשיר<small>בקרוב</small></button></li>
       </ul>

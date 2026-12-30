@@ -45,6 +45,44 @@ const CHILD = {
   }
 };
 
+/* The child's therapists (sample data for the mockups). */
+const THERAPISTS = [
+  { id: "t1", name: "דנה לוי", role: "ריפוי בעיסוק" },
+  { id: "t2", name: "אורי כהן", role: "טיפול במוזיקה" },
+  { id: "t3", name: "מיכל ברק", role: "פיזיותרפיה" }
+];
+
+/* Chat: one conversation per therapist. A message is { id, from: "parent" | "therapist", text, at }. */
+const CHAT = {
+  KEY: "msehomekit.chat", MAX: 1000,
+  sample(now = Date.now()) {
+    const at = (daysAgo, h, m) => { const x = new Date(now - daysAgo * 864e5); x.setHours(h, m, 0, 0); return x.toISOString(); };
+    const msg = (id, from, text, t) => ({ id, from, text, at: t });
+    return {
+      t1: [
+        msg("a1", "therapist", "שלום! איך עבר הטיפול אתמול בערב?", at(1, 18, 2)),
+        msg("a2", "parent", "טוב מאוד. הוא נרגע מהר כשהאור היה עמום והמוזיקה שקטה.", at(1, 18, 10)),
+        msg("a3", "therapist", "מצוין. בטיפול הבא נסו להאריך את החלק השקט בחמש דקות.", at(0, 9, 15))
+      ],
+      t2: [
+        msg("b1", "parent", "אפשר לשלוח רשימת שירים שהוא אוהב?", at(3, 20, 40)),
+        msg("b2", "therapist", "בטח, אכין רשימה עד סוף השבוע.", at(2, 8, 5))
+      ],
+      t3: []
+    };
+  },
+  get() {
+    let raw = this._mem;
+    try { raw = localStorage.getItem(this.KEY) || raw; } catch (e) {}
+    try { if (raw) { const d = JSON.parse(raw); if (d && typeof d === "object") return d; } } catch (e) {}
+    return this.sample();
+  },
+  set(data) {
+    this._mem = JSON.stringify(data);
+    try { localStorage.setItem(this.KEY, this._mem); } catch (e) {}
+  }
+};
+
 /* Age from a yyyy-mm-dd date of birth, e.g. "גיל 7 ו-3 חודשים". */
 function ageText(dob, today = new Date()) {
   if (!dob) return "";

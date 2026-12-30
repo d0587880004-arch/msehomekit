@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>צ'אט עם המטפל</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="key key--icon" id="back" href="index.html#more" aria-label="חזרה לפרופיל הילד"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+    <div class="top__id"><span class="code">04</span><h1>צ'אט עם המטפל</h1></div>
+  </header>
+
+  <div class="chat" id="chat">
+    <!-- 4.1 · Choose therapist -->
+    <nav class="who" aria-labelledby="hWho">
+      <div class="who__head"><span class="label" id="hWho">המטפלים של <span id="childName"></span></span></div>
+      <ul id="list"></ul>
+    </nav>
+
+    <!-- 4.2 · Chat -->
+    <section class="talk" aria-labelledby="talkName">
+      <div class="talk__head">
+        <button class="key key--icon talk__back" type="button" id="toList" aria-label="חזרה לרשימת המטפלים"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="face" id="talkFace" aria-hidden="true"></span>
+        <span class="who__txt"><b id="talkName"></b><small id="talkRole"></small></span>
+      </div>
+      <ol class="msgs" id="msgs" aria-live="polite" aria-label="הודעות"></ol>
+      <div>
+        <form class="send" id="send">
+          <label class="sr" for="text">הודעה</label>
+          <textarea class="field" id="text" rows="1" maxlength="1000" placeholder="כתבו הודעה…" aria-describedby="sendHelp"></textarea>
+          <button class="key key--primary" type="submit" id="sendBtn" disabled>שליחה<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        </form>
+        <div class="send__meta field__meta" style="margin:0"><span id="sendHelp">Enter לשליחה · Shift+Enter לשורה חדשה</span><span class="num" id="count"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span></div>
+
+<script src="app.js"></script>
+<script>
+  const data = CHAT.get();
+  THERAPISTS.forEach(t => { if (!data[t.id]) data[t.id] = []; });
+  let cur = null;
+
+  const two = n => String(n).padStart(2, "0");
+  const timeText = iso => { const d = new Date(iso); return `${two(d.getHours())}:${two(d.getMinutes())}`; };
+  const dayKey = iso => { const d = new Date(iso); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+  const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+  function dayText(iso) {
+    const d = new Date(iso), k = dayKey(iso), now = new Date();
+    if (k === dayKey(now.toISOString())) return "היום";
+    if (k === dayKey(new Date(now - 864e5).toISOString())) return "אתמול";
+    return `יום ${DAYS[d.getDay()]} · ${d.getDate()}.${d.getMonth() + 1}`;
+  }
+  const last = id => data[id][data[id].length - 1];
+
+  /* ---------- 4.1 · Therapist list ---------- */
+  function renderList() {
+    $("list").innerHTML = THERAPISTS.map(t => {
+      const m = last(t.id);
+      const preview = m ? (m.from === "parent" ? "אתם: " : "") + m.text.split("\n")[0] : "עדיין אין הודעות";
+      return `<li><button class="who__item" type="button" data-who="${t.id}" aria-current="${t.id === cur}">
+        <span class="face" aria-hidden="true">${esc(t.name[0])}</span>
+        <span class="who__txt"><b>${esc(t.name)}</b><small>${esc(t.role)}</small><span class="who__last">${esc(preview)}</span></span>
+      </button></li>`;
+    }).join("");
+  }
+
+  /* ---------- 4.2 · Conversation ---------- */
+  function renderTalk() {
+    const t = THERAPISTS.find(x => x.id === cur);
+    $("chat").classList.toggle("is-talking", !!t);
+    $("send").hidden = !t;
+    if (!t) {
+      $("talkFace").textContent = ""; $("talkName").textContent = "בחרו מטפל"; $("talkRole").textContent = "";
+      $("msgs").innerHTML = `<li class="talk__empty">בחרו מטפל מהרשימה כדי לראות את ההודעות ולכתוב לו.</li>`;
+      return;
+    }
+    $("talkFace").textContent = t.name[0];
+    $("talkName").textContent = t.name;
+    $("talkRole").textContent = t.role;
+    let prev = "";
+    $("msgs").innerHTML = data[cur].length ? data[cur].map(m => {
+      const k = dayKey(m.at), sep = k !== prev ? `<li class="day">${dayText(m.at)}</li>` : "";
+      prev = k;
+      const who = m.from === "parent" ? "אתם" : t.name;
+      return `${sep}<li class="msg msg--${m.from === "parent" ? "me" : "them"}"><span class="sr">${esc(who)}: </span><p>${esc(m.text)}</p><time datetime="${m.at}">${timeText(m.at)}</time></li>`;
+    }).join("") : `<li class="talk__empty">עדיין אין הודעות. כתבו ל${esc(t.name)} את ההודעה הראשונה.</li>`;
+    $("msgs").scrollTop = $("msgs").scrollHeight;
+  }
+
+  function open(id, focus) {
+    cur = THERAPISTS.some(t => t.id === id) ? id : null;
+    const want = cur ? "#" + cur : "";
+    if (location.hash !== want) try { location.replace(want || "#"); } catch (e) {}
+    renderList(); renderTalk(); renderSend();
+    if (focus && cur) $("text").focus();
+  }
+
+  function renderSend() {
+    const v = $("text").value;
+    $("count").textContent = `${v.length}/${CHAT.MAX}`;
+    $("sendBtn").disabled = !v.trim();
+  }
+  function fit() { const el = $("text"); el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px"; }
+
+  /* ---------- Wire up ---------- */
+  $("list").addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (b) open(b.dataset.who, true); });
+  $("toList").addEventListener("click", () => {
+    const was = cur; open(null);
+    const b = document.querySelector(`[data-who="${was}"]`); if (b) b.focus();
+  });
+  $("text").addEventListener("input", () => { renderSend(); fit(); });
+  $("text").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("send").requestSubmit ? $("send").requestSubmit() : $("send").dispatchEvent(new Event("submit", { cancelable: true })); }
+  });
+  $("send").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("text").value.trim();
+    if (!cur || !v) return;
+    data[cur].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), from: "parent", text: v, at: new Date().toISOString() });
+    CHAT.set(data);
+    $("text").value = ""; fit();
+    renderList(); renderTalk(); renderSend(); $("text").focus();
+  });
+  addEventListener("hashchange", () => open(location.hash.slice(1)));
+
+  $("childName").textContent = CHILD.get().name || "הילד";
+  /* Wide screens open the first conversation; phones start at the list */
+  const start = location.hash.slice(1) || (matchMedia("(min-width: 900px)").matches ? THERAPISTS[0].id : "");
+  open(start);
+</script>
+</body>
+</html>
