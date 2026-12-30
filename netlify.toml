@@ -1,0 +1,4 @@
+# Netlify: serve the design screens folder as the site, no build step.
+[build]
+  publish = "design/app/screens"
+  command = ""
